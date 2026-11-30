@@ -4,7 +4,7 @@
 // The version comes from index.html (sw.js?v=1.0), so you only change it there.
 const VERSION = new URL(location.href).searchParams.get('v') || '0';
 const CACHE = 'amvibe-v' + VERSION;
-const FILES = ['./', './index.html', './privacy.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './boba-sprite.webp', './bento-sprite.webp', './bao-sprite.webp', './themes/analog/camera.webp', './themes/analog/control-strip.webp', './themes/analog/shutter-cap.webp', './themes/analog/walnut.webp', './themes/analog/walnut-m.webp', './themes/analog/spade.png', './themes/analog/roll-mono.webp', './themes/analog/roll-clear.webp', './themes/analog/roll-golden.webp', './themes/analog/roll-cinema.webp'];
+const FILES = ['./', './index.html', './privacy.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './boba-sprite.webp', './bento-sprite.webp', './bao-sprite.webp', './themes/analog/walnut.webp', './themes/analog/walnut-m.webp', './themes/analog/spade.png', './themes/analog/print-strip.webp', './themes/analog/print-grid.webp', './themes/analog/print-hero.webp', './themes/analog/camera-landscape-2048.webp', './themes/analog/camera-portrait-2048.webp', './themes/analog/control-strip-wide.webp', './themes/analog/shutter-cap.webp', './themes/analog/roll-mono.webp', './themes/analog/roll-clear.webp', './themes/analog/roll-golden.webp', './themes/analog/roll-cinema.webp'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
