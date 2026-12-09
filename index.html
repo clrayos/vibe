@@ -491,6 +491,8 @@ body.picking .stage{height:auto!important;min-height:0!important}
 .plate .release{position:relative!important;width:calc(var(--ph) * 1.28)!important;min-width:48px;aspect-ratio:1;flex:none;border-radius:50%!important;padding:0;margin:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .plate .release img{display:none}
 .plate .release .cap{position:absolute!important;inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;border-radius:50%;background:url(themes/analog/sh-shoot.webp?v=2c47683c) center/contain no-repeat!important;transform:none!important;box-shadow:none!important;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))!important;animation:none!important;transition:transform .09s ease-out,filter .09s ease-out!important}
+.plate .release[aria-disabled=true]{cursor:default}
+.plate .release[aria-disabled=true] .cap{filter:brightness(.62) drop-shadow(0 4px 5px rgba(0,0,0,.5))!important}   /* shoot is dimmed while a roll is being taken or handed to customize */
 .plate .release:active .cap,.plate .release.down .cap{transform:scale(.92)!important;filter:brightness(.78) drop-shadow(0 1px 2px rgba(0,0,0,.5))!important}
 .plate .release.pop .cap{animation:plPop .28s cubic-bezier(.3,1.6,.5,1)!important}
 @keyframes plPop{0%{transform:scale(.92)}100%{transform:scale(1)}}
@@ -941,7 +943,7 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
 
 <script>
 {
-const VERSION = "0.9.10";
+const VERSION = "0.9.12";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1354,7 +1356,7 @@ async function roll(){
     await wait(700);
   }
   $("hud").classList.remove("rec");
-  lock(false); setGuide(1);
+  setGuide(1);                                         // the shutter stays locked until the roll reaches customize (no second roll on top of this one)
   // roll done: turn the camera off (the phone's green camera dot goes away) and keep the last photo in the viewfinder
   await wait(2000);                                    // a moment to see the last photo
   camOff(); loadSource(sample); screen.classList.add("done");   // then the viewfinder goes black and the message comes on
@@ -1362,6 +1364,7 @@ async function roll(){
   $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">let’s make it yours</span>';
   tally("rolls"); tally("film-" + film);
   await wait(2600);                                    // then the roll goes to the light table
+  lock(false);
   if (shots === 4 && !document.body.classList.contains("picking")) START_DEVELOP(SHOTP);
 }
 $("shutter").addEventListener("click", roll);
@@ -1384,9 +1387,9 @@ $("upIn").addEventListener("change", async e => {
     $("idle").innerHTML = shots === 4 ? '<span class="a">your roll is full.</span><span class="b">let’s make it yours</span>'
                                       : `<span class="b">${shots} of 4 loaded, upload 4 for a full roll</span>`;
   }
+  if (shots === 4) { await wait(2600); lock(false); START_DEVELOP([0, 0, 0, 0]); return; }   // locked until it reaches customize
   lock(false);
-  if (shots === 4) setTimeout(() => START_DEVELOP([0, 0, 0, 0]), 2600);
-  else toast(`${shots} photo${shots === 1 ? "" : "s"} loaded, pick 4 for a full roll`);
+  toast(`${shots} photo${shots === 1 ? "" : "s"} loaded, pick 4 for a full roll`);
 });
 
 /* ---------- tabs ---------- */
@@ -2014,7 +2017,8 @@ async function dvOpen(fresh){
   const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (fresh && !rm) setTimeout(() => scene.classList.add("lit"), 200);   // the light table flickers on straight away, while the photos develop
   const t0 = Date.now();
-  if (!DVIMG.length) { await developShots(); dvBuild(); } else dvBuild();
+  try { if (!DVIMG.length) await developShots(); dvBuild(); }
+  catch (e) { dvT.forEach(clearTimeout); dvClear(); RESET_ROLL(); dvLeave(); toast("those photos couldn't be developed, please shoot again"); return; }
   await whenLoaded([...paper.querySelectorAll("img")]);   // the photos and stickers are ready, so the strip appears whole
   const on = () => { scene.classList.remove("off"); drawChromePreview(); };   // then the print fades in on the lit table
   $("dvHint").classList.toggle("gone", !!DV.touched);
@@ -2037,6 +2041,7 @@ function dvLock(on){ dvReady = !on; dvEl.querySelectorAll(".dv-acts button,#dvPr
 
 /* a finished roll (camera or upload): straight to develop */
 function START_DEVELOP(P){
+  if (SHOTS.slice(0, 4).filter(Boolean).length < 4) return;   // never develop a roll with missing photos
   DV = {shots: SHOTS.slice(0, 4), P: P.slice(0, 4), layout, film, date: Date.now(), adj: [0, 1, 2, 3].map(() => ({cx: .5, cy: .5, z: 1})), stickers: [], caption: ""};
   DVIMG.forEach(d => URL.revokeObjectURL(d.url)); DVIMG = [];
   DB.set("roll", Object.assign({t: Date.now()}, DV));
@@ -2136,7 +2141,7 @@ function NAV_BOOTH(){ if (document.body.classList.contains("developing")) { dvLe
 addEventListener("resize", () => { if (document.body.classList.contains("developing")) drawChromePreview(); });
 
 /* ---- came back to the page (or the phone reloaded it): pick up the roll where it was ---- */
-DB.get("roll").then(r => { if (!r || !r.shots || r.shots.length < 4 || Date.now() - (r.t || 0) > 48 * 3600e3) return;
+DB.get("roll").then(r => { if (!r || !r.shots || r.shots.length < 4 || !r.shots.every(Boolean) || Date.now() - (r.t || 0) > 48 * 3600e3) return;
   DV = r; delete DV.t;                                  // the last roll waits quietly in 02 customize (no message); the page always starts on the welcome screen
 });
 
