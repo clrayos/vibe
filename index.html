@@ -377,7 +377,7 @@ html.compact .base{padding:2px 0 6px!important}
 
 html.compact .base{gap:6px}
 /* comp: the boys walk along the bottom of the footer, beside the text, instead of on their own row */
-.foot{position:relative;min-height:56px;padding-bottom:calc(40px + env(safe-area-inset-bottom))!important}   /* the boys walk under the text, never over it */
+.foot{position:relative;min-height:56px;padding-top:4px!important;padding-bottom:max(36px,calc(env(safe-area-inset-bottom) + 14px))!important}   /* the boys walk under the text, never over it */
 #runway{position:absolute!important;left:0;right:0;bottom:0;align-self:auto!important}
 @media (max-width:699px){
   nav{padding:3px!important}
@@ -612,6 +612,54 @@ html,body{height:auto!important}
 .plate{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform}
 body,body[data-bg]{min-height:100vh;min-height:100lvh}
 .app{min-height:100vh;min-height:100svh}
+
+/* ================= 03 print: the envelope =================
+   back of the envelope · the print (the exact file that saves) · the front pocket, with the label and PRINTED stamp drawn in code */
+.pr{display:none;position:relative;z-index:1;width:100%;max-width:460px;margin:0 auto;padding-bottom:20px}
+body.printing .pr{display:block}
+body.printing .cam,body.printing .base,body.printing .tray,body.printing .pick,body.printing .dv{display:none!important}
+body.printing .stage{height:auto!important;min-height:0!important;aspect-ratio:auto!important}
+.pr-scene{position:relative;width:100%;margin:0 auto;container-type:inline-size;aspect-ratio:1/1.06}
+.pr-scene img{pointer-events:none;user-select:none;-webkit-user-drag:none}
+.pr-decor{position:absolute;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.pr-decor.negs{right:-24cqw;top:22cqw;width:62cqw;transform:rotate(64deg);z-index:1}
+.pr-decor.negs2{right:-21cqw;top:44cqw;width:58cqw;transform:rotate(82deg);z-index:1}
+.pr-decor.can{left:-6cqw;top:35cqw;width:22cqw;transform:rotate(12deg);z-index:5}
+.pr-decor.flower{left:-10cqw;top:63cqw;width:46cqw;transform:rotate(-8deg);z-index:6;filter:drop-shadow(0 4px 5px rgba(0,0,0,.45))}
+.pr-env{position:absolute;left:6cqw;width:88cqw;top:30cqw;aspect-ratio:1200/1010}
+.pr-env img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pr-env.back{z-index:2}.pr-env.back img{filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+.pr-env.front{z-index:4}.pr-env.front img{filter:drop-shadow(0 -2px 4px rgba(0,0,0,.18))}
+.pr-paper{position:absolute;z-index:3;left:30cqw;top:3cqw;width:40cqw;padding:2.2cqw;background:#f3efe6;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:rotate(-2deg)}
+.pr-paper img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#0b0a09}
+.pr-paper.strip{left:38.5cqw;top:0;width:23cqw}
+.pr-paper.strip img{aspect-ratio:1/3}
+.pr-label{position:absolute;left:16%;right:16%;top:67%;text-align:center;color:#2b2723;font-family:"Courier Prime","Courier New",monospace;-webkit-font-smoothing:antialiased}
+.pr-label b{display:block;font-weight:700;font-size:5.4cqw;line-height:1.1}
+.pr-label small{display:block;font-size:2.3cqw;letter-spacing:.08em;margin-top:.6cqw}
+.pr-label span{display:block;margin:2.4cqw 6% 0;padding:1cqw 0;border-top:1px solid rgba(43,39,35,.65);border-bottom:1px solid rgba(43,39,35,.65);font-size:3cqw;letter-spacing:.06em}
+.pr-stamp{position:absolute;left:66%;top:39%;transform:rotate(-8deg);border:.55cqw solid #8b3a2e;border-radius:1cqw;padding:.9cqw 1.8cqw .7cqw;color:#8b3a2e;text-align:center;font-family:"Courier Prime","Courier New",monospace;opacity:.85;mix-blend-mode:multiply}
+.pr-stamp b{display:flex;align-items:center;gap:.6cqw;font-weight:700;font-size:3.1cqw;letter-spacing:.05em}
+.pr-stamp b svg{width:3.4cqw;height:3.4cqw}
+.pr-stamp small{display:block;margin-top:.6cqw;padding-top:.5cqw;border-top:1.5px solid #8b3a2e;font-size:2.3cqw;font-weight:700;letter-spacing:.12em}
+.pr-msg{text-align:center;color:#efe9df;font:400 clamp(15px,4.4vw,18px) "Courier Prime","Courier New",monospace;-webkit-font-smoothing:antialiased;text-shadow:0 1px 3px rgba(0,0,0,.8);margin:4px 0 8px}
+.pr-msg::after,.pick h2::after{content:"_";animation:cursor 1.1s steps(1) infinite}
+.pr-kind{margin:0 12px 10px!important}
+.pr-kind[hidden]{display:none!important}
+#prSave{margin:6px auto 4px}
+.pr-again{display:block;margin:0 auto;background:none;border:0;padding:6px 10px;font:400 13px "Courier New","Courier Prime",monospace;color:#efe9df;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-font-smoothing:antialiased}
+.pr-again:disabled{opacity:.4}
+.pr-links{display:flex;justify-content:center;align-items:center;gap:2px}
+.pr-links .pr-again{margin:0}
+.pr-dot{color:#efe9df;opacity:.6}
+.pr-again[hidden],.pr-dot[hidden]{display:none}
+/* the print slides into the envelope, then the stamp lands */
+.pr-scene.off .pr-paper,.pr-scene.off .pr-stamp{opacity:0}
+.pr-scene.run .pr-paper{animation:prIn 1s cubic-bezier(.2,.8,.25,1) both}
+.pr-scene.run .pr-stamp{animation:prStamp .32s cubic-bezier(.3,1.5,.5,1) 1.05s both}
+@keyframes prIn{0%{opacity:0;transform:translateY(-34cqw) rotate(-2deg)}25%{opacity:1}100%{transform:rotate(-2deg)}}
+@keyframes prStamp{0%{opacity:0;transform:rotate(-8deg) scale(1.8)}100%{opacity:.85;transform:rotate(-8deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pr-scene.run .pr-paper,.pr-scene.run .pr-stamp,.pr-msg::after,.pick h2::after{animation:none}}
 </style>
 </head>
 <body data-bg="black" class="booting">
@@ -645,6 +693,24 @@ body,body[data-bg]{min-height:100vh;min-height:100lvh}
       </div>
       <div class="dv-acts"><button type="button" id="dvReshoot">reshoot</button><button type="button" id="dvAdjust">adjust</button><button type="button" id="dvStick">stickers</button><button type="button" id="dvCapBtn">caption</button></div>
       <button type="button" class="dv-cta" id="dvPrint"><span>ready to print</span></button>
+    </section>
+    <section class="pr" id="pr" aria-label="Print">
+      <div class="pr-scene off" id="prScene">
+        <img class="pr-decor negs2" alt="" data-src="themes/analog/dev-neg-long.webp?v=7dd9e7d3">
+        <img class="pr-decor negs" alt="" data-src="themes/analog/dev-neg-long.webp?v=7dd9e7d3">
+        <div class="pr-env back"><img alt="" data-src="themes/analog/env-back.webp?v=1"></div>
+        <div class="pr-paper" id="prPaper"><img id="prImg" alt="your print"></div>
+        <div class="pr-env front"><img alt="" data-src="themes/analog/env-front.webp?v=1">
+          <div class="pr-label"><b>am.vibe_</b><small>analog</small><span>a little piece of today</span></div>
+          <div class="pr-stamp" aria-hidden="true"><b>PRINTED <svg viewBox="0 0 12 12"><path d="M1.8 6.4l3 3.1 5.6-7.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small id="prDate"></small></div>
+        </div>
+        <img class="pr-decor can" alt="" data-src="themes/analog/dev-canister.webp?v=949f70f6">
+        <img class="pr-decor flower" alt="" data-src="themes/analog/pr-babys-breath.webp?v=1">
+      </div>
+      <p class="pr-msg">your memories are ready</p>
+      <div class="dv-acts pr-kind" id="prKind" role="radiogroup" aria-label="What to save" hidden><button type="button" data-k="full" role="radio" aria-checked="true">full 4×6</button><button type="button" data-k="strip" role="radio" aria-checked="false">single strip</button></div>
+      <button type="button" class="dv-cta" id="prSave"><span>save your print</span></button>
+      <div class="pr-links"><button type="button" class="pr-again" id="prDl" hidden>download</button><span class="pr-dot" id="prDot" hidden>·</span><button type="button" class="pr-again" id="prAgain">make another</button></div>
     </section>
 
   <div class="cam" id="cam">
@@ -783,11 +849,16 @@ body,body[data-bg]{min-height:100vh;min-height:100lvh}
   <p class="dv-info">your 4 photos and edits will be cleared.</p>
   <div class="dv-btns"><button type="button" class="keep" data-dvclose>keep photos</button><button type="button" class="go" id="dvReshootGo">reshoot</button></div>
 </div></div>
+<div class="dv-sheet" id="prsAgain" role="dialog" aria-label="Make another"><div class="in"><div class="dv-grab"></div>
+  <div class="dv-row"><span class="t">make another?</span></div>
+  <p class="dv-info">this roll will be cleared. save or share it first if you want to keep it.</p>
+  <div class="dv-btns"><button type="button" class="keep" data-dvclose>keep this roll</button><button type="button" class="go" id="prAgainGo">make another</button></div>
+</div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
-const VERSION = "0.6.12";
+const VERSION = "0.7.5";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1063,11 +1134,11 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden" && !busy) camOff();
   // back on screen: if the camera was already allowed, turn it straight back on
   else if (document.visibilityState === "visible" && !stream && navigator.permissions && navigator.permissions.query)
-    navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !stream && !document.body.classList.contains("picking") && !document.body.classList.contains("developing")) camOn(); }).catch(() => {});
+    navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !stream && !document.body.matches(".picking,.developing,.printing")) camOn(); }).catch(() => {});
 });
 // camera already allowed before? open it straight away
 if (navigator.permissions && navigator.permissions.query) {
-  navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !document.body.classList.contains("picking") && !document.body.classList.contains("developing")) camOn(); }).catch(() => {});
+  navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !document.body.matches(".picking,.developing,.printing")) camOn(); }).catch(() => {});
 }
 
 /* ---------- the roll: 4 photos, kept full size for the develop page ---------- */
@@ -1210,7 +1281,7 @@ document.querySelector("nav").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b || b.dataset.tab === "booth") return;
   if (b.dataset.tab === "develop") { if (!NAV_DEVELOP()) toast("shoot your roll first"); return; }
-  toast(document.body.classList.contains("developing") ? "print page is coming soon, tap ready to print to save" : "shoot your roll first");
+  if (b.dataset.tab === "print" && !NAV_PRINT()) toast("shoot your roll first");
 });
 
 function setFrames(k){
@@ -1368,7 +1439,7 @@ function fitCamera(){
   if (typeof setGuide === "function" && TPL) setGuide(guideNext);
 }
 function fitAll(){
-  if (document.body.classList.contains("developing")) return;   // the develop page scrolls; only the booth is fitted to the screen
+  if (document.body.classList.contains("developing") || document.body.classList.contains("printing")) return;   // the develop and print pages scroll; only the booth is fitted to the screen
   const app = document.querySelector(".app");
   const used = () => [...app.children].filter(el => getComputedStyle(el).position !== "fixed").reduce((h, el) => h + el.offsetHeight, 0);
   fitCamera();
@@ -1778,11 +1849,11 @@ function dvApply(){
 
 /* ---- open / close ---- */
 const navTo = t => document.querySelectorAll("nav button").forEach(b => { if (b.dataset.tab === t) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-function dvArt(){ dvEl.querySelectorAll("img[data-src]").forEach(im => { if (!im.src) im.src = im.dataset.src; }); }
+function dvArt(){ document.querySelectorAll("#dv img[data-src],#pr img[data-src]").forEach(im => { if (!im.src) im.src = im.dataset.src; }); }
 let dvT = [];
 async function dvOpen(fresh){
   if (!DV) return;
-  camOff(); document.body.classList.remove("picking"); document.body.classList.add("developing"); navTo("develop");
+  camOff(); document.body.classList.remove("picking", "printing"); document.body.classList.add("developing"); navTo("develop");
   dvEl.style.paddingTop = (document.querySelector("nav").offsetTop + document.querySelector("nav").offsetHeight - 4) + "px";
   dvArt(); scrollTo(0, 0); dvCloseAll(); dvLock(true); dvFit();
   dvT.forEach(clearTimeout); scene.classList.remove("run"); scene.classList.add("off");
@@ -1801,7 +1872,7 @@ function dvFit(){
   drawChromePreview();
 }
 let rzW3 = innerWidth;   // phones: the light table always uses the full width; Safari's bars sliding never resize it
-addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW3) return; rzW3 = innerWidth; dvFit(); });
+addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW3) return; rzW3 = innerWidth; dvFit(); prFit(); });
 function dvLeave(){ dvCloseAll(); document.body.classList.remove("developing"); navTo("booth"); fitAll(); }
 function dvLock(on){ dvReady = !on; dvEl.querySelectorAll(".dv-acts button,#dvPrint").forEach(b => b.disabled = on); }
 
@@ -1878,7 +1949,7 @@ paper.addEventListener("pointerdown", e => {
 });
 
 /* ---- ready to print: the 4x6 file (2400 x 3600), same drawing as the screen ---- */
-async function renderPrint(){
+async function renderPrintCanvas(){
   try { await Promise.all([document.fonts.load('700 40px "Courier Prime"'), document.fonts.load('400 40px "Courier Prime"')]); } catch (e) {}
   const k = 2400 / PW_U, c = document.createElement("canvas"); c.width = 2400; c.height = 3600;
   const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
@@ -1890,31 +1961,106 @@ async function renderPrint(){
     x.save(); x.translate(s.x / 100 * 2400, s.y / 100 * 3600); x.rotate(s.r * Math.PI / 180);
     x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 1.5 * k / 2.83 * 2; x.shadowOffsetY = 1.5 * k / 2.83 * 2;
     x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); }
-  return new Promise(r => c.toBlob(r, "image/jpeg", .94));
+  return c;
 }
+const toJpg = c => new Promise(r => c.toBlob(r, "image/jpeg", .94));
+async function renderPrint(){ return toJpg(await renderPrintCanvas()); }
 window.AMVIBE.renderPrint = renderPrint;
 $("dvPrint").addEventListener("click", async () => {
-  if (!dvReady) return; tapFx($("dvPrint")); dvCloseAll(); dvLock(true); $("dvPrint").firstChild.textContent = "developing…";
-  try {
-    const blob = await renderPrint(), d = new Date(DV.date), name = `am.vibe-${String(d.getFullYear()).slice(2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}.jpg`;
-    const file = new File([blob], name, {type: "image/jpeg"});
-    tally("prints"); tally("print-" + DV.layout);
-    if (!DESK && navigator.canShare && navigator.canShare({files: [file]})) { try { await navigator.share({files: [file]}); } catch (e) {} }
-    else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("saved to your downloads"); }
-    if (DV.layout !== "strip") setTimeout(() => toast("tip: print 2 copies so everyone gets one"), 2800);
-  } catch (e) { toast("couldn't save, please try again"); }
-  $("dvPrint").firstChild.textContent = "ready to print"; dvLock(false);
+  if (!dvReady) return; tapFx($("dvPrint")); await wait(180); prOpen(true);
 });
 
 /* ---- tabs while developing ---- */
 function NAV_DEVELOP(){ if (DV) { dvOpen(false); return true; } return false; }
-function NAV_BOOTH(){ if (document.body.classList.contains("developing")) { dvLeave(); return true; } return false; }
+function NAV_BOOTH(){ if (document.body.classList.contains("developing")) { dvLeave(); return true; } if (document.body.classList.contains("printing")) { prLeave(); return true; } return false; }
 addEventListener("resize", () => { if (document.body.classList.contains("developing")) drawChromePreview(); });
 
 /* ---- came back to the page (or the phone reloaded it): pick up the roll where it was ---- */
 DB.get("roll").then(r => { if (!r || !r.shots || r.shots.length < 4 || Date.now() - (r.t || 0) > 48 * 3600e3) return;
   DV = r; delete DV.t;                                  // the last roll waits quietly in 02 develop; the page always starts on choose your print
   setTimeout(() => { if (document.body.classList.contains("picking")) toast("your last roll is waiting in 02 develop"); }, 1400); });
+
+/* ================= 03 print: the envelope =================
+   Shows the exact file that saves. Strip of 4 can save the full 4x6 (2 strips) or a single strip. */
+const prEl = $("pr"), prScene = $("prScene");
+let prKind = "full", prBlob = null, prURL = "", prReady = false, prT = [];
+const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function prLock(on){ prReady = !on; prEl.querySelectorAll("#prSave,#prAgain,#prDl,.pr-kind button").forEach(b => b.disabled = on); }
+function prKindShow(){ $("prKind").querySelectorAll("button").forEach(b => { const on = b.dataset.k === prKind; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); }); }
+const prSingle = () => DV && DV.layout === "strip" && prKind === "strip";
+async function prMake(){
+  const c = await renderPrintCanvas();
+  if (!prSingle()) return toJpg(c);
+  const s = document.createElement("canvas"); s.width = 1200; s.height = 3600;        // the left strip: half of the 4x6
+  s.getContext("2d").drawImage(c, 0, 0, 1200, 3600, 0, 0, 1200, 3600);
+  return toJpg(s);
+}
+async function prRefresh(){
+  prBlob = await prMake();
+  if (prURL) URL.revokeObjectURL(prURL); prURL = URL.createObjectURL(prBlob);
+  const im = $("prImg"); await new Promise(r => { im.onload = im.onerror = r; im.src = prURL; });
+  $("prPaper").classList.toggle("strip", prSingle());
+}
+const prName = () => { const d = new Date(DV.date); return `am.vibe-${String(d.getFullYear()).slice(2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}${prSingle() ? "-strip" : ""}.jpg`; };
+async function prOpen(fresh){
+  if (!DV) return false;
+  camOff(); dvCloseAll(); prT.forEach(clearTimeout);
+  document.body.classList.remove("picking", "developing"); document.body.classList.add("printing"); navTo("print");
+  prFit();
+  dvArt(); scrollTo(0, 0); prLock(true);
+  if (DV.layout !== "strip") prKind = "full";
+  $("prKind").hidden = DV.layout !== "strip"; prKindShow(); prFit();
+  const d = new Date(DV.date); $("prDate").textContent = `${String(d.getFullYear()).slice(2)} ${MON[d.getMonth()]} ${p2(d.getDate())}`;
+  prScene.classList.remove("run"); prScene.classList.add("off");
+  try { if (!DVIMG.length) await developShots(); await prRefresh(); } catch (e) { toast("couldn't make your print, please try again"); }
+  if (!document.body.classList.contains("printing")) return true;      // left while it was being made
+  prScene.classList.remove("off"); void prScene.offsetWidth;
+  if (fresh && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    prScene.classList.add("run");
+    prT = [setTimeout(() => { const a = audio(); if (a) { thump(a, a.currentTime + .01, 130, 55, .09, .4); noise(a, a.currentTime + .01, .05, 700, .8, .55); }
+      if (navigator.vibrate) try { navigator.vibrate(15); } catch (e) {} }, 1150),
+      setTimeout(() => prLock(false), 1450)];
+  } else prLock(false);
+  return true;
+}
+/* even space above and below: whatever room is left between the tabs and the footer is shared equally */
+function prFit(){
+  if (!document.body.classList.contains("printing")) return;
+  const nav = document.querySelector("nav"), base = nav.offsetTop + nav.offsetHeight + 14, sc = prScene;
+  prEl.style.paddingTop = base + "px"; prEl.style.paddingBottom = "14px"; sc.style.width = "";
+  const over = document.querySelector(".foot").getBoundingClientRect().bottom + scrollY - innerHeight;
+  if (over > 0) { const w = sc.offsetWidth; sc.style.width = Math.round(Math.max(w * .74, w - over / 1.06)) + "px"; }   // the scene is 1.06x as tall as wide
+  const gap = document.querySelector(".foot").getBoundingClientRect().top - $("prAgain").getBoundingClientRect().bottom - 14;
+  if (gap > 0) prEl.style.paddingTop = base + gap / 2 + "px";
+}
+function prLeave(){ prT.forEach(clearTimeout); dvCloseAll(); document.body.classList.remove("printing"); navTo("booth"); fitAll(); }
+function NAV_PRINT(){ if (!DV) return false; if (!document.body.classList.contains("printing")) prOpen(false); return true; }
+$("prKind").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || !prReady || b.dataset.k === prKind) return;
+  prKind = b.dataset.k; prKindShow(); beep(); prLock(true);
+  try { await prRefresh(); } catch (x) {} prLock(false);
+});
+async function prGive(download){
+  if (!prReady || !prBlob) return;
+  tapFx(download ? $("prDl") : $("prSave"));
+  const name = prName(), file = new File([prBlob], name, {type: "image/jpeg"});
+  tally(download ? "downloads" : "saves"); tally("prints"); tally("print-" + DV.layout + (prSingle() ? "-single" : ""));
+  const canShare = !DESK && !!(navigator.canShare && navigator.canShare({files: [file]}));
+  if (!download && canShare) { try { await navigator.share({files: [file]}); } catch (e) {} }   // phones: the share sheet (Instagram, Messages, Save Image, Print…)
+  else {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(prBlob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("saved to your downloads");
+  }
+  if (DV.layout !== "strip") setTimeout(() => toast("tip: print 2 copies so everyone gets one"), 2800);
+}
+$("prDl").hidden = $("prDot").hidden = !ANDROID;   // Android's share menu may not offer a plain save
+$("prDl").addEventListener("click", () => prGive(true));
+$("prSave").addEventListener("click", () => prGive(false));   // iPhone: the share sheet (Save Image, Print, apps); elsewhere: a download
+$("prAgain").addEventListener("click", () => { if (!prReady) return; dvCloseAll(); $("prsAgain").classList.add("open"); dvMode = "again"; });
+$("prAgainGo").addEventListener("click", () => {
+  dvCloseAll(); dvClear(); if (prURL) { URL.revokeObjectURL(prURL); prURL = ""; } prBlob = null; $("prImg").removeAttribute("src");
+  RESET_ROLL(); prLeave(); openPick(); tally("make-another");
+});
 
 function RESET_ROLL(){ switchCam(camFor(layout)); loadSource(sample); SHOTS.length = 0; SHOTP.length = 0; shots = 0; setFrames(0); screen.classList.remove("done"); $("idle").innerHTML = '<span class="b">tap to activate camera</span>'; setGuide(1); }
 function RESTORE_ROLL(lay){
