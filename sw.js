@@ -4,11 +4,18 @@
 // The version comes from index.html (sw.js?v=1.0), so you only change it there.
 const VERSION = new URL(location.href).searchParams.get('v') || '0';
 const CACHE = 'amvibe-v' + VERSION;
-const FILES = ["./", "./index.html", "./app.css", "./app.js", "./privacy.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./logo-mark.png", "./boba-sprite.webp", "./bento-sprite.webp", "./bao-sprite.webp", "./themes/analog/theme.css", "./themes/analog/theme.js", "./themes/analog/walnut.webp", "./themes/analog/walnut-m.webp", "./themes/analog/print-strip.webp", "./themes/analog/print-grid.webp", "./themes/analog/print-hero.webp", "./themes/analog/print-strip-color.webp", "./themes/analog/print-grid-color.webp", "./themes/analog/print-hero-color.webp", "./themes/analog/camera-landscape-2048.webp", "./themes/analog/camera-portrait-2048.webp", "./themes/analog/plate-3slice.webp", "./themes/analog/sh-shoot.webp", "./themes/analog/sh-upload.webp", "./themes/analog/sh-lever.webp", "./themes/analog/sh-dial.webp", "./themes/analog/sh-socket.webp", "./themes/analog/roll-mono.webp", "./themes/analog/roll-clear.webp", "./themes/analog/roll-golden.webp", "./themes/analog/roll-cinema.webp", "./themes/analog/dev-table.webp", "./themes/analog/dev-canister.webp", "./themes/analog/dev-canister-clear.webp", "./themes/analog/dev-canister-golden.webp", "./themes/analog/dev-canister-cinema.webp", "./themes/analog/dev-loupe.webp", "./themes/analog/dev-neg-short.webp", "./themes/analog/dev-neg-long.webp", "./themes/analog/dev-tape.webp", "./themes/analog/env-back.webp", "./themes/analog/env-front.webp", "./themes/analog/pr-babys-breath.webp", "./themes/analog/stk-mono-400.webp", "./themes/analog/stk-golden-200.webp", "./themes/analog/wel-coffee.webp", "./themes/analog/wel-camera.webp"];
+const FILES = ["./", "./index.html", "./app.css", "./app.js", "./privacy.html", "./manifest.json", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./logo-mark.png", "./boba-sprite.webp", "./bento-sprite.webp", "./bao-sprite.webp"];   // the booth itself; each theme sends its own files once it opens (below)
 
 self.addEventListener('install', e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => {})))));
+});
+
+// the open theme lists its files (pictures, code, style): keep any not saved yet, so the theme works offline too
+self.addEventListener('message', e => {
+  const list = e.data && Array.isArray(e.data.cache) ? e.data.cache.filter(f => typeof f === 'string' && /^themes\//.test(f)).slice(0, 400) : null;
+  if (!list) return;
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(list.map(f => c.match(f, { ignoreSearch: false }).then(hit => hit || c.add(f).catch(() => {}))))));
 });
 
 self.addEventListener('activate', e => {

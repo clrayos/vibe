@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.30";
+const VERSION = "0.10.31";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -14,8 +14,9 @@ if (Array.isArray(T.copy.tickerItems)) {            // the scrolling band: the t
   const sep = "&nbsp;&nbsp;\u2726&nbsp;&nbsp;", one = T.copy.tickerItems.map(esc).join(sep) + sep + `<u>${esc(C("tickerTap"))}</u>` + sep;
   document.querySelectorAll("#fbBtn .track > span").forEach(sp => sp.innerHTML = one.repeat(3));
 }
-let film = "mono", filmLoaded = true;   // filmLoaded: a roll starts with no film in the camera; tapping a film loads it and turns the camera on
-try { film = localStorage.getItem("amvibe.film") || "mono"; } catch (e) {}
+let film = "", filmLoaded = true;   // filmLoaded: a roll starts with no film in the camera; tapping a film loads it and turns the camera on
+try { film = localStorage.getItem("amvibe.film") || ""; } catch (e) {}
+if (!FILMS.some(f => f.id === film)) film = FILMS[0].id;   // the last film belongs to another theme (or none yet): this theme's first film
 if (!FILMS.some(f => f.id === film)) film = "mono";
 
 const $ = id => document.getElementById(id);
@@ -691,8 +692,26 @@ if (DESK) (() => {
 if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|claudeusercontent/.test(location.host)) {
   // no reload when a new service worker takes over: the page and code are always fetched fresh anyway, and a reload was a second black flash
   addEventListener("load", () => navigator.serviceWorker.register("sw.js?v=" + VERSION).then(reg => {
+    navigator.serviceWorker.ready.then(r => { if (r.active) r.active.postMessage({cache: themeFiles()}); }).catch(() => {});   // this theme's pictures, kept for offline
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
   }).catch(() => {}));
+}
+
+/* switching theme by address while the page is open (amphotobooth.com/vibe/#name): load that theme */
+addEventListener("hashchange", () => { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase(); if (window.AMV_THEMES && AMV_THEMES[h] && h !== T.id) location.reload(); });
+
+/* every file of the open theme, for offline: its code and style, and every picture its settings, scenes and style mention */
+function themeFiles(){
+  const set = new Set([`${T.base}theme.js?v=${VERSION}`, `${T.base}theme.css?v=${VERSION}`]), add = f => f && set.add(f);
+  [...T.bootPictures(), ...(T.warmPictures || []), ...Object.values(T.prints || {}), ...FILMS.map(f => f.img), ...STK.all.map(stkSrc),
+   ...FILMS.map(f => T.devCanister && T.devCanister(f.id)), T.shareBackground].forEach(add);
+  const pics = new RegExp(T.base.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&") + "[\\w.-]+\\.(?:webp|png|jpe?g)", "g");
+  Object.values(T.scenes || {}).forEach(h => (h.match(pics) || []).forEach(add));
+  const size = innerWidth < 700 ? 2048 : 3072;             // the camera pictures this screen uses
+  Object.values(CAMS).forEach(c => add(`${T.base}${c.file}-${(T.camera.sizes || [size]).find(x => x >= size) || size}.webp`));
+  [...document.styleSheets].forEach(sh => { try { if ((sh.href || "").includes(T.base)) [...sh.cssRules].forEach(rule => (rule.cssText.match(/url\("?([^")]+)"?\)/g) || [])
+    .forEach(u => add(new URL(u.replace(/^url\("?|"?\)$/g, ""), sh.href).pathname.replace(/^.*?(themes\/)/, "$1")))); } catch (e) {} });
+  return [...set];
 }
 
 /* ---------- choose your print: the first screen of 01 booth ---------- */
@@ -1001,7 +1020,7 @@ function dvLock(on){ dvReady = !on; dvEl.querySelectorAll(".dv-acts button,#dvPr
 /* a finished roll (camera or upload): straight to develop */
 function START_DEVELOP(P){
   if (SHOTS.slice(0, 4).filter(Boolean).length < 4) return;   // never develop a roll with missing photos
-  DV = {shots: SHOTS.slice(0, 4), P: P.slice(0, 4), layout, film, date: Date.now(), adj: [0, 1, 2, 3].map(() => ({cx: .5, cy: .5, z: 1})), stickers: [], caption: ""};
+  DV = {theme: T.id, shots: SHOTS.slice(0, 4), P: P.slice(0, 4), layout, film, date: Date.now(), adj: [0, 1, 2, 3].map(() => ({cx: .5, cy: .5, z: 1})), stickers: [], caption: ""};
   DVIMG.forEach(d => URL.revokeObjectURL(d.url)); DVIMG = [];
   DB.set("roll", Object.assign({t: Date.now()}, DV));
   dvOpen(true);
@@ -1120,7 +1139,8 @@ function NAV_BOOTH(){ if (document.body.classList.contains("developing")) { dvLe
 addEventListener("resize", () => { if (document.body.classList.contains("developing")) drawChromePreview(); });
 
 /* ---- came back to the page (or the phone reloaded it): pick up the roll where it was ---- */
-DB.get("roll").then(r => { if (!r || !r.shots || r.shots.length < 4 || !r.shots.every(Boolean) || Date.now() - (r.t || 0) > 48 * 3600e3) return;
+DB.get("roll").then(r => { if (r && (r.theme || "analog") !== T.id) { DB.del("roll"); return; }   // a roll from another theme is not carried over
+  if (!r || !r.shots || r.shots.length < 4 || !r.shots.every(Boolean) || Date.now() - (r.t || 0) > 48 * 3600e3) return;
   DV = r; delete DV.t;                                  // the last roll waits quietly in 02 customize (no message); the page always starts on the welcome screen
 });
 

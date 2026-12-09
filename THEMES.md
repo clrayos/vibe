@@ -4,6 +4,17 @@ The booth itself (app.js, app.css, index.html) is the same for every theme. A th
 `themes/<name>/`, holding `theme.js`, `theme.css` and its pictures. To start theme 2, copy
 `themes/analog/` to `themes/<name>/`, then work through this list.
 
+## 0. Give it an address
+
+- Add it to `AMV_THEMES` at the top of index.html, with the background to fetch first:
+  `name: {phone: "bg-phone.webp", desk: "bg.webp"}`.
+- Copy `analog/index.html` to `<name>/index.html` and change `#analog` to `#<name>`, so
+  amphotobooth.com/vibe/<name> opens it. (amphotobooth.com/vibe on its own opens analog.)
+- In the theme's theme.js, set `B = "themes/<name>/"` and `id: "<name>"`.
+
+Offline is automatic: when a theme opens, the booth saves every picture it uses.
+A roll or a film choice from one theme is never carried into another (each starts fresh).
+
 Anything a theme leaves out falls back to something sensible, so a half-finished theme still runs.
 
 ## 1. Look and pictures
@@ -51,6 +62,5 @@ the 4x6 print file (1800 x 2700), share to socials (one tall picture that fits s
 - Check every screen on a phone (390 wide), a small phone (375 x 667), an iPad and a desktop.
 - Develop a roll in every film, save the print, share to socials, and try a single strip.
 - Bump the version (app.js `VERSION`, version.json, the `?v=` links in index.html).
-- Add the theme's new pictures to `FILES` in sw.js so they work offline.
 
 Stable point to come back to: the GitHub branch `analog-stable-v0.10.27` (analog exactly as it was live on 9 Dec 2026).

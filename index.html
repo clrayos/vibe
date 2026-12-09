@@ -12,12 +12,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="am.vibe">
-<link rel="preload" as="image" href="themes/analog/walnut-m.webp" media="(max-width:699px)" fetchpriority="high">
-<link rel="preload" as="image" href="themes/analog/walnut.webp" media="(min-width:700px)" fetchpriority="high">
+<script>
+/* Which theme: amphotobooth.com/vibe/#name (each theme's own address, /vibe/name/, sends people here). No name, or one that
+   isn't listed, opens analog. To add a theme: list it here with the background to fetch first, and give it a folder in themes/. */
+window.AMV_THEMES = {analog: {phone: "walnut-m.webp", desk: "walnut.webp"}};
+window.AMV_THEME = (h => AMV_THEMES[h] ? h : "analog")(decodeURIComponent(location.hash.slice(1)).toLowerCase());
+(() => { const b = "themes/" + AMV_THEME + "/", p = AMV_THEMES[AMV_THEME];
+  document.write((p.phone ? '<link rel="preload" as="image" href="' + b + p.phone + '" media="(max-width:699px)" fetchpriority="high">' : "") +
+                 (p.desk ? '<link rel="preload" as="image" href="' + b + p.desk + '" media="(min-width:700px)" fetchpriority="high">' : "")); })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Manrope:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=0.10.30">
-<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.30">   <!-- the theme -->
+<link rel="stylesheet" href="app.css?v=0.10.31">
+<script>document.write('<link rel="stylesheet" href="themes/' + AMV_THEME + '/theme.css?v=0.10.31">');</script>   <!-- the theme -->
 </head>
 <body class="booting">
 <div class="app">
@@ -189,7 +196,7 @@
   <div class="dv-btns"><button type="button" class="keep" data-dvclose data-copy="againCancel">cancel</button><button type="button" class="go" id="prAgainGo" data-copy="againGo">make another</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="themes/analog/theme.js?v=0.10.30"></script>   <!-- the theme -->
-<script src="app.js?v=0.10.30"></script>
+<script>document.write('<script src="themes/' + AMV_THEME + '/theme.js?v=0.10.31"><\/script>');</script>   <!-- the theme -->
+<script src="app.js?v=0.10.31"></script>
 </body>
 </html>
