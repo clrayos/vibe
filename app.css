@@ -406,3 +406,9 @@ body:not(.booting)::before{opacity:0;visibility:hidden}
 .sh-frame.post{width:57.6px}.sh-frame.story{width:40.5px}
 .sh-frame b{display:block;width:26px;height:39px;background:#efe7da;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 .sh-frame.story b{width:24px;height:36px}
+/* a little more room between "upload 4 photos" and the footer */
+.base{padding-bottom:20px!important}
+html.compact .base{padding-bottom:12px!important}
+/* and a little more room between the shutter plate and "upload 4 photos" */
+.base{gap:16px}
+html.compact .base{gap:10px}
