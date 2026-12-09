@@ -15,8 +15,8 @@
 <link rel="preload" as="image" href="themes/analog/walnut.webp" media="(min-width:700px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Manrope:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=0.10.13">
-<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.13">   <!-- the theme -->
+<link rel="stylesheet" href="app.css?v=0.10.15">
+<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.15">   <!-- the theme -->
 </head>
 <body class="booting">
 <div class="app">
@@ -45,7 +45,7 @@
     <section class="dv" id="dv" aria-label="Customize">
       <div class="dv-scene" id="dvScene" data-slot="lightTable"></div>
       <p class="dv-hint" id="dvHint">tap a photo to move it<br>or add stickers &amp; a caption</p>
-      <div class="dv-acts"><button type="button" id="dvAdjust">move &amp; zoom</button><button type="button" id="dvStick">stickers</button><button type="button" id="dvCapBtn">caption</button></div>
+      <div class="dv-acts"><button type="button" id="dvAdjust">move &amp; zoom</button><button type="button" id="dvStick">stickers</button><button type="button" id="dvCapBtn">caption</button><button type="button" id="dvFilmBtn">film</button></div>
       <button type="button" class="dv-cta" id="dvPrint"><span>ready to develop</span></button>
       <button type="button" class="pr-again dv-re" id="dvReshoot">reshoot</button>
     </section>
@@ -167,6 +167,11 @@
   <div class="dv-row"><span class="t">caption</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
   <input class="dv-cap" id="dvCap" maxlength="34" autocomplete="off" autocapitalize="off" aria-label="Caption">
 </div></div>
+<div class="dv-sheet" id="dvsFilm" role="dialog" aria-label="Film"><div class="in"><div class="dv-grab"></div>
+  <div class="dv-row"><span class="t">film</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+  <div class="dv-films" id="dvFilms"></div>
+  <p class="dv-info" id="dvFilmInfo" style="margin-top:10px">tap a film to redevelop your 4 photos</p>
+</div></div>
 <div class="dv-sheet" id="dvsReshoot" role="dialog" aria-label="Reshoot"><div class="in"><div class="dv-grab"></div>
   <div class="dv-row"><span class="t">reshoot?</span></div>
   <p class="dv-info">your 4 photos and edits will be cleared.</p>
@@ -178,7 +183,7 @@
   <div class="dv-btns"><button type="button" class="keep" data-dvclose>cancel</button><button type="button" class="go" id="prAgainGo">make another</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="themes/analog/theme.js?v=0.10.13"></script>   <!-- the theme -->
-<script src="app.js?v=0.10.13"></script>
+<script src="themes/analog/theme.js?v=0.10.15"></script>   <!-- the theme -->
+<script src="app.js?v=0.10.15"></script>
 </body>
 </html>

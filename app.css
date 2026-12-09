@@ -384,3 +384,11 @@ body.nocam .uplink{visibility:hidden}
 @media (min-width:700px){.dv,.pr{max-width:720px;width:100%}.wel-in{max-width:440px;margin:0 auto}}
 /* before film is loaded the viewfinder already says "load your film", so the band under it stays empty */
 body.nofilm .band{visibility:hidden}
+/* film drawer in customize: the same canisters as the camera */
+.dv-films{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dv-films button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:12px;border:0;background:#221e19;color:rgba(245,240,228,.82);font:inherit;font-size:11px;cursor:pointer;transition:background .15s}
+.dv-films button img{height:64px;width:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.dv-films button[aria-pressed=true]{background:#0c0a08;box-shadow:inset 0 0 0 1px rgba(224,180,106,.7);color:#e0b46a}
+.dv-films button:disabled{opacity:.5;cursor:default}
+#dvPaper.redev{transition:opacity .35s;opacity:.25}
+@media (max-width:420px){.dv-acts{gap:5px;margin:0 8px}.dv-acts button{padding:0 10px}}

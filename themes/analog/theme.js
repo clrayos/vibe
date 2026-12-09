@@ -154,6 +154,8 @@ return {
     {id:"cinema", name:"cinema", iso:800, type:"cool colour", img: B + "roll-cinema.webp"}
   ],
   lab: {develop, vignette, grain},
+  // the canister on the light table and the envelope, labelled with the roll's film
+  devCanister: id => B + (id === "mono" ? "dev-canister.webp" : "dev-canister-" + id + ".webp"),
   camera: {width: 3072, phoneBezel: 1896, glassInset: 18, filmSpan: 1020, sizes: [1024, 2048, 3072], bodies: CAMS},
   // the picture of each print shape on "choose your print" (black and white, and colour when picked)
   prints: {strip: B + "print-strip.webp", grid: B + "print-grid.webp", hero: B + "print-hero.webp",
@@ -169,7 +171,8 @@ return {
   copy: {
     caption: "imperfectly preserved",
     loadFilm: "load your film", loadFilmFirst: "load your film first", bandIdle: "film:",
-    tapToActivate: "tap to activate camera", rollFull: "your roll is full.", makeItYours: "let\u2019s make it yours"
+    tapToActivate: "tap to activate camera", rollFull: "your roll is full.", makeItYours: "let\u2019s make it yours",
+    rollWaiting: "your roll is in 02 customize", newRollShoot: "tap shoot to start a new one", newRollUpload: "tap upload to start a new one"
   },
   // shown before the first screen appears (so it all appears together), and fetched quietly afterwards
   bootPictures: n => [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color",
@@ -199,7 +202,7 @@ return {
       <div class="pr-paper" id="prPaper"><img id="prImg" alt="your print"></div>
       <div class="pr-env front"><img alt="" data-src="${B}env-front.webp">
         <div class="pr-label"><b>analog</b><small>am.vibe_</small><span>a little piece of today</span></div>
-        <div class="pr-stamp" aria-hidden="true"><b>PRINTED <svg viewBox="0 0 12 12"><path d="M1.8 6.4l3 3.1 5.6-7.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small id="prDate"></small></div>
+        <div class="pr-stamp" aria-hidden="true"><b>DEVELOPED <svg viewBox="0 0 12 12"><path d="M1.8 6.4l3 3.1 5.6-7.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small id="prDate"></small></div>
       </div>
       <img class="pr-decor can" alt="" data-src="${B}dev-canister.webp">
       <img class="pr-decor flower" alt="" data-src="${B}pr-babys-breath.webp">`

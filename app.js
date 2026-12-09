@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.13";
+const VERSION = "0.10.15";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -168,7 +168,12 @@ document.querySelectorAll("#flipBtn button").forEach(b => b.addEventListener("cl
   applyFacing(); if (stream) { camOff(); await camOn(); }
 }));
 $("upBtn").addEventListener("click", e => e.stopPropagation());
-const openCam = () => { if (!filmLoaded) { nudgeFilm(); return; } if (noCam) { if (!busy) $("upIn").click(); return; } if (!busy && !live) camOn(); };
+/* a finished roll is waiting in 02 customize: a new roll would clear it, so ask first (the same "make another?" as 03 develop) */
+function rollWaiting(){ if (!DV) return; screen.classList.add("done");
+  $("idle").innerHTML = `<span class="a">${T.copy.rollWaiting}</span><span class="b">${noCam ? T.copy.newRollUpload : T.copy.newRollShoot}</span>`; }
+function askNew(){ if (!DV || busy) return false; dvCloseAll(); $("prsAgain").classList.add("open"); dvMode = "again"; return true; }
+$("upIn").addEventListener("click", e => { if (e.isTrusted && DV) { e.preventDefault(); askNew(); } });
+const openCam = () => { if (!filmLoaded) { nudgeFilm(); return; } if (DV) { askNew(); return; } if (noCam) { if (!busy) $("upIn").click(); return; } if (!busy && !live) camOn(); };
 screen.addEventListener("click", openCam);
 screen.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCam(); } });
 document.addEventListener("visibilitychange", () => {
@@ -258,12 +263,14 @@ function lock(on){
   busy = on; document.body.classList.toggle("busy", on);
   if (on) $("shutter").setAttribute("aria-disabled", "true"); else $("shutter").removeAttribute("aria-disabled");
 }
-async function roll(){ upPart = false;
+async function roll(){
   if (busy) return;
   audio();                                           // unlock sound inside the tap
   if (!filmLoaded) { press(); nudgeFilm(); return; }
   press();
+  if (DV) { askNew(); return; }
   if (!(await camOn())) { if (noCam) $("upIn").click(); return; }   // no camera: shoot opens the photo picker instead
+  upPart = false;                                     // shooting starts a fresh roll
   if (shots >= 4) { RESET_ROLL(); dvClear(); }
   lock(true);
   $("hud").classList.add("rec");
@@ -930,7 +937,7 @@ async function dvOpen(fresh){
   if (!DV) return;
   camOff(); document.body.classList.remove("picking", "printing"); document.body.classList.add("developing"); navTo("develop");
   dvEl.style.paddingTop = (document.querySelector("nav").offsetTop + document.querySelector("nav").offsetHeight - 4) + "px";
-  dvArt(); scrollTo(0, 0); dvCloseAll(); dvLock(true); dvFit();
+  dvCanShow(); dvArt(); scrollTo(0, 0); dvCloseAll(); dvLock(true); dvFit();
   dvT.forEach(clearTimeout); scene.classList.remove("run", "lit"); scene.classList.add("off");
   await pageIn([...dvEl.querySelectorAll("img[data-src]"), ...cssPics("#dvPrint")]);
   const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -963,7 +970,7 @@ function dvFit(){
 }
 let rzW3 = innerWidth;   // phones: the light table always uses the full width; Safari's bars sliding never resize it
 addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW3) return; rzW3 = innerWidth; dvFit(); prFit(); });
-function dvLeave(){ dvCloseAll(); document.body.classList.remove("developing"); navTo("booth"); fitAll(); }
+function dvLeave(){ dvCloseAll(); document.body.classList.remove("developing"); navTo("booth"); fitAll(); rollWaiting(); }
 function dvLock(on){ dvReady = !on; dvEl.querySelectorAll(".dv-acts button,#dvPrint,#dvReshoot").forEach(b => b.disabled = on); }
 
 /* a finished roll (camera or upload): straight to develop */
@@ -985,6 +992,24 @@ $("dvAdjust").addEventListener("click", e => { dvSheet("dvsAdjust", e.currentTar
 $("dvZoom").addEventListener("input", e => { if (dvSel < 0) return; DV.adj[dvSel].z = +e.target.value; dvApply(); dvSave(); });
 $("dvReset").addEventListener("click", () => { if (dvSel < 0) return; DV.adj[dvSel] = {cx: .5, cy: .5, z: 1}; $("dvZoom").value = 1; dvApply(); dvSave(); });
 $("dvCapBtn").addEventListener("click", e => { dvSheet("dvsCap", e.currentTarget, "cap"); $("dvCap").value = DV.caption; });
+/* ---- film: redevelop the same 4 photos in another film; moves, zooms, stickers and caption stay ---- */
+function dvCanShow(){ if (!DV || !T.devCanister) return; const u = T.devCanister(DV.film);
+  document.querySelectorAll(".dv-decor.can,.pr-decor.can").forEach(im => { im.dataset.src = u; if (im.getAttribute("src")) im.src = u; }); }
+function dvFilmsShow(busyNow){
+  $("dvFilms").innerHTML = FILMS.map(f => `<button type="button" data-id="${f.id}" aria-pressed="${f.id === DV.film}"${busyNow ? " disabled" : ""}><img src="${f.img}" alt=""><span>${f.name}:${f.iso}</span></button>`).join("");
+}
+$("dvFilmBtn").addEventListener("click", e => { dvSheet("dvsFilm", e.currentTarget, "film"); if (dvMode === "film") dvFilmsShow(false); });
+$("dvFilms").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || !DV || !dvReady || b.dataset.id === DV.film) return;
+  const id = b.dataset.id, f = FILMS.find(x => x.id === id); beep();
+  DV.film = id; dvFilmsShow(true); dvLock(true); paper.classList.add("redev"); $("dvFilmInfo").textContent = "developing in " + f.name + ":" + f.iso + "…";
+  try { localStorage.setItem("amvibe.film", id); } catch (x) {}       // the camera starts the next roll on this film too
+  film = id; rollsEl.querySelectorAll(".roll").forEach(r => r.setAttribute("aria-pressed", r.dataset.id === id)); $("bandFilm").textContent = `${f.name}:${f.iso}`;
+  await wait(350);
+  try { await developShots(); dvBuild(); await whenLoaded([...paper.querySelectorAll("img")]); } catch (x) { toast("that film couldn't be developed, try again"); }
+  dvCanShow(); dvSave(); paper.classList.remove("redev"); dvLock(false); dvFilmsShow(false);
+  $("dvFilmInfo").textContent = "developed in " + f.name + ":" + f.iso;
+});
 $("dvCap").addEventListener("input", e => { DV.caption = e.target.value.trim(); drawChromePreview(); dvSave(); });
 $("dvReshoot").addEventListener("click", () => dvSheet("dvsReshoot", null, "reshoot"));
 $("dvReshootGo").addEventListener("click", () => { dvCloseAll(); dvClear(); SHOTS.length = 0; RESET_ROLL(); dvLeave(); camOn(); });
@@ -1098,7 +1123,7 @@ async function prOpen(fresh){
   camOff(); dvCloseAll(); prT.forEach(clearTimeout);
   document.body.classList.remove("picking", "developing"); document.body.classList.add("printing"); navTo("print");
   prFit();
-  dvArt(); scrollTo(0, 0); prLock(true);
+  dvCanShow(); dvArt(); scrollTo(0, 0); prLock(true);
   if (DV.layout !== "strip") prKind = "full";
   $("prKind").hidden = DV.layout !== "strip"; prKindShow(); prFit();
   const d = new Date(DV.date); $("prDate").textContent = `${String(d.getFullYear()).slice(2)} ${MON[d.getMonth()]} ${p2(d.getDate())}`;
@@ -1127,7 +1152,7 @@ function prFit(){
   const gap = document.querySelector(".foot").getBoundingClientRect().top - $("prAgain").getBoundingClientRect().bottom - 14;
   if (gap > 0) prEl.style.paddingTop = base + gap / 2 + "px";
 }
-function prLeave(){ prT.forEach(clearTimeout); dvCloseAll(); document.body.classList.remove("printing"); navTo("booth"); fitAll(); }
+function prLeave(){ prT.forEach(clearTimeout); dvCloseAll(); document.body.classList.remove("printing"); navTo("booth"); fitAll(); rollWaiting(); }
 function NAV_PRINT(){ if (!DV) return false; if (!document.body.classList.contains("printing")) prOpen(false); return true; }
 $("prKind").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b || !prReady || b.dataset.k === prKind) return;
