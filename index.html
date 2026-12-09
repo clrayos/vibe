@@ -687,6 +687,10 @@ body.welcome nav{display:none}
 .wel-stk .can{left:-5cqw;top:38cqw;width:22cqw;transform:rotate(-12deg)}
 .wel-stk .coffee{left:-20cqw;top:-20cqw;width:48cqw;z-index:4;transform:rotate(-20deg)}
 .wel-stk .slr{right:-23cqw;top:33cqw;width:46cqw;transform:rotate(-14deg)}
+/* the picked print turns to colour */
+.pc-img{position:relative;flex:none;display:block;line-height:0}
+.pc-img .col{position:absolute;left:0;top:0;opacity:0;transition:opacity .45s ease}
+.pcard[aria-checked=true] .pc-img .col{opacity:1}
 /* choose your print: the button waits until a print is picked */
 .loadbtn.wait span::after{content:"_";animation:cursor 1.1s steps(1) infinite}
 /* tooltips: a cream note with a little arrow, gently bobbing; any tap hides it */
@@ -727,9 +731,9 @@ body.welcome nav{display:none}
     <section class="pick" id="pick" aria-label="Choose your print">
       <h2>choose your print</h2>
       <div class="pick-list" role="radiogroup" aria-label="Print layout">
-        <button type="button" class="pcard" data-layout="strip" role="radio" aria-checked="true"><img src="themes/analog/print-strip.webp?v=596abc21" alt=""><span class="pc-t"><b>strip of 4</b><small>classic booth strips<br>2 strips per 4×6 · cut in half</small></span><i aria-hidden="true"></i></button>
-        <button type="button" class="pcard" data-layout="grid" role="radio" aria-checked="false"><img src="themes/analog/print-grid.webp?v=e75020f1" alt=""><span class="pc-t"><b>grid of 4</b><small>four portraits<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
-        <button type="button" class="pcard" data-layout="hero" role="radio" aria-checked="false"><img src="themes/analog/print-hero.webp?v=381f88ef" alt=""><span class="pc-t"><b>hero + 3</b><small>one big + three small<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
+        <button type="button" class="pcard" data-layout="strip" role="radio" aria-checked="true"><span class="pc-img"><img src="themes/analog/print-strip.webp?v=596abc21" alt=""><img class="col" src="themes/analog/print-strip-color.webp?v=1" alt=""></span><span class="pc-t"><b>strip of 4</b><small>classic booth strips<br>2 strips per 4×6 · cut in half</small></span><i aria-hidden="true"></i></button>
+        <button type="button" class="pcard" data-layout="grid" role="radio" aria-checked="false"><span class="pc-img"><img src="themes/analog/print-grid.webp?v=e75020f1" alt=""><img class="col" src="themes/analog/print-grid-color.webp?v=1" alt=""></span><span class="pc-t"><b>grid of 4</b><small>four portraits<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
+        <button type="button" class="pcard" data-layout="hero" role="radio" aria-checked="false"><span class="pc-img"><img src="themes/analog/print-hero.webp?v=381f88ef" alt=""><img class="col" src="themes/analog/print-hero-color.webp?v=1" alt=""></span><span class="pc-t"><b>hero + 3</b><small>one big + three small<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
       </div>
       <button type="button" class="dv-cta loadbtn wait" id="loadCam" disabled><span>pick your print</span></button>
     </section>
@@ -907,7 +911,7 @@ body.welcome nav{display:none}
 
 <script>
 {
-const VERSION = "0.8.10";
+const VERSION = "0.8.11";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1511,7 +1515,7 @@ fitAll();
 let rzW1 = innerWidth;   // phones: Safari's bars sliding while you scroll only change the height, so ignore those (no shrinking mid-scroll)
 addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW1) return; rzW1 = innerWidth; CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; fitAll(); });
 /* ---------- show the page only once every image is ready, so it all appears together ---------- */
-const BOOT_IMAGES = [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "spade", "stk-binder-clip", "stk-spade-stamp", "stk-mono-400", "wel-coffee", "wel-camera"]
+const BOOT_IMAGES = [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color", "spade", "stk-binder-clip", "stk-spade-stamp", "stk-mono-400", "wel-coffee", "wel-camera"]
   .map(n => `themes/analog/${n}.${n === "spade" ? "png" : "webp"}`);
 // while people choose their print: quietly fetch the camera parts in the background, the chosen camera first
 function warmCameras(){
