@@ -713,6 +713,15 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
 .cam .rolls.wiggle .roll img{animation:filmWiggle .5s ease-in-out!important}
 @keyframes filmWiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){body.nofilm .cam .rolls .roll img,.cam .rolls.wiggle .roll img{animation:none!important}}
+/* customize: a line under the print, the photos glow once, reshoot is a small link */
+.dv-hint{margin:2px 16px 10px;text-align:center;font:400 12.5px/1.4 "Courier Prime","Courier New",monospace;color:#efe9df;opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.85);-webkit-font-smoothing:antialiased;position:relative;z-index:4;transition:opacity .35s}
+.dv-hint.gone{opacity:0}
+.dv-re{margin:-6px auto 6px!important}
+.dv-paper.hint .dv-cell::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(240,166,74,.95),inset 0 0 16px rgba(240,166,74,.55);opacity:0;animation:cellGlow 1.3s ease-in-out 2 both}
+.dv-paper.hint .dv-cell:nth-of-type(2)::after{animation-delay:.12s}.dv-paper.hint .dv-cell:nth-of-type(3)::after{animation-delay:.24s}.dv-paper.hint .dv-cell:nth-of-type(4)::after{animation-delay:.36s}
+.dv-paper.hint .dv-cell:nth-of-type(5)::after{animation-delay:.48s}.dv-paper.hint .dv-cell:nth-of-type(6)::after{animation-delay:.6s}.dv-paper.hint .dv-cell:nth-of-type(7)::after{animation-delay:.72s}.dv-paper.hint .dv-cell:nth-of-type(8)::after{animation-delay:.84s}
+@keyframes cellGlow{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dv-paper.hint .dv-cell::after{animation:none}}
 </style>
 </head>
 <body data-bg="black" class="booting">
@@ -755,8 +764,10 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
         <div class="dv-lt"><img alt="" data-src="themes/analog/dev-table.webp?v=d5a5f7ad"><div class="dv-paper" id="dvPaper"><canvas id="dvChrome"></canvas></div></div>
         <img class="dv-decor can" alt="" data-src="themes/analog/dev-canister.webp?v=949f70f6"><img class="dv-decor negs" alt="" data-src="themes/analog/dev-neg-short.webp?v=4dcc492b"><img class="dv-decor loupe" alt="" data-src="themes/analog/dev-loupe.webp?v=4b2c9417">
       </div>
-      <div class="dv-acts"><button type="button" id="dvReshoot">reshoot</button><button type="button" id="dvAdjust">adjust</button><button type="button" id="dvStick">stickers</button><button type="button" id="dvCapBtn">caption</button></div>
+      <p class="dv-hint" id="dvHint">tap a photo to move it<br>or add stickers &amp; a caption</p>
+      <div class="dv-acts"><button type="button" id="dvAdjust">move &amp; zoom</button><button type="button" id="dvStick">stickers</button><button type="button" id="dvCapBtn">caption</button></div>
       <button type="button" class="dv-cta" id="dvPrint"><span>ready to develop</span></button>
+      <button type="button" class="pr-again dv-re" id="dvReshoot">reshoot</button>
     </section>
     <section class="pr" id="pr" aria-label="Develop">
       <div class="pr-scene off" id="prScene">
@@ -894,7 +905,7 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
 </div></div>
 <!-- ===== 02 develop drawers ===== -->
 <div class="dv-sheet" id="dvsAdjust" role="dialog" aria-label="Adjust"><div class="in"><div class="dv-grab"></div>
-  <div class="dv-row"><span class="t">adjust</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+  <div class="dv-row"><span class="t">move &amp; zoom</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
   <p class="dv-info" id="dvAdjMsg" style="margin-bottom:10px">tap a photo, then drag to move it</p>
   <div class="dv-row"><span>zoom</span><input type="range" id="dvZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><button type="button" class="dv-lnk" id="dvReset">reset</button></div>
 </div></div>
@@ -923,7 +934,7 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
 
 <script>
 {
-const VERSION = "0.9.1";
+const VERSION = "0.9.2";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1999,8 +2010,10 @@ async function dvOpen(fresh){
   if (!DVIMG.length) { await developShots(); dvBuild(); } else dvBuild();
   await whenLoaded([...paper.querySelectorAll("img")]);   // the photos and stickers are ready, so the strip appears whole
   const on = () => { scene.classList.remove("off"); drawChromePreview(); };   // then the print fades in on the lit table
-  const tip = () => { if (document.body.classList.contains("developing")) showTip(document.querySelector(".dv-acts"), DV.layout === "strip" ? "customize your strip" : "customize your print"); };
-  if (fresh && !rm) { const w = Math.max(0, 1300 - (Date.now() - t0)); dvT = [setTimeout(on, w), setTimeout(() => dvLock(false), w + 400), setTimeout(tip, w + 900)]; }
+  $("dvHint").classList.toggle("gone", !!DV.touched);
+  const tip = () => { if (!document.body.classList.contains("developing") || DV.touched) return;   // the photos glow once: they can be tapped
+    paper.classList.remove("hint"); void paper.offsetWidth; paper.classList.add("hint"); setTimeout(() => paper.classList.remove("hint"), 3400); };
+  if (fresh && !rm) { const w = Math.max(0, 1300 - (Date.now() - t0)); dvT = [setTimeout(on, w), setTimeout(() => dvLock(false), w + 400), setTimeout(tip, w + 500)]; }
   else { on(); dvLock(false); if (fresh) setTimeout(tip, 600); }
 }
 function dvFit(){
@@ -2013,7 +2026,7 @@ function dvFit(){
 let rzW3 = innerWidth;   // phones: the light table always uses the full width; Safari's bars sliding never resize it
 addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW3) return; rzW3 = innerWidth; dvFit(); prFit(); });
 function dvLeave(){ dvCloseAll(); document.body.classList.remove("developing"); navTo("booth"); fitAll(); }
-function dvLock(on){ dvReady = !on; dvEl.querySelectorAll(".dv-acts button,#dvPrint").forEach(b => b.disabled = on); }
+function dvLock(on){ dvReady = !on; dvEl.querySelectorAll(".dv-acts button,#dvPrint,#dvReshoot").forEach(b => b.disabled = on); }
 
 /* a finished roll (camera or upload): straight to develop */
 function START_DEVELOP(P){
@@ -2025,9 +2038,10 @@ function START_DEVELOP(P){
 
 /* ---- drawers ---- */
 function dvCloseAll(){ document.querySelectorAll(".dv-sheet").forEach(s => s.classList.remove("open")); dvEl.querySelectorAll(".dv-acts button").forEach(b => b.classList.remove("on")); dvMode = null; dvSel = -1; if (DVIMG.length) dvApply(); selSticker(null); }
-function dvSheet(id, btn, m){ if (dvMode === m) { dvCloseAll(); return; } dvCloseAll(); $(id).classList.add("open"); if (btn) btn.classList.add("on"); dvMode = m; }
+function dvHintOff(){ $("dvHint").classList.add("gone"); if (DV && !DV.touched) { DV.touched = true; dvSave(); } }
+function dvSheet(id, btn, m){ if (m !== "reshoot") dvHintOff(); if (dvMode === m) { dvCloseAll(); return; } dvCloseAll(); $(id).classList.add("open"); if (btn) btn.classList.add("on"); dvMode = m; }
 document.querySelectorAll("[data-dvclose]").forEach(b => b.addEventListener("click", dvCloseAll));
-function pick(i){ dvSel = i; $("dvZoom").value = DV.adj[i].z; $("dvAdjMsg").textContent = "photo " + (i + 1) + (DV.layout === "strip" ? " (both strips)" : "") + " · drag to move · pinch or slide to zoom"; dvApply(); }
+function pick(i){ dvHintOff(); dvSel = i; $("dvZoom").value = DV.adj[i].z; $("dvAdjMsg").textContent = "photo " + (i + 1) + (DV.layout === "strip" ? " (both strips)" : "") + " · drag to move · pinch or slide to zoom"; dvApply(); }
 $("dvAdjust").addEventListener("click", e => { dvSheet("dvsAdjust", e.currentTarget, "adjust"); if (dvMode) pick(0); });
 $("dvZoom").addEventListener("input", e => { if (dvSel < 0) return; DV.adj[dvSel].z = +e.target.value; dvApply(); dvSave(); });
 $("dvReset").addEventListener("click", () => { if (dvSel < 0) return; DV.adj[dvSel] = {cx: .5, cy: .5, z: 1}; $("dvZoom").value = 1; dvApply(); dvSave(); });
