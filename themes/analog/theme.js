@@ -196,7 +196,7 @@ return {
     newRollTitle: "start a new roll?", newRollMsg: "your last roll is still in 02 customize. it will be cleared, so save or share it first if you want to keep it.",
     newRollGo: "start new roll", newRollCancel: "cancel"
   },
-  // shared to socials: the print sits on this picture (portrait, so it fills 4:5 and 9:16). Leave it out for a plain dark background.
+  // shared to socials: the print sits on this picture (portrait, so it fills every shape). Sizes and layout are the app's, the same for every theme. Leave it out for a plain dark background.
   shareBackground: B + "walnut-m.webp",
   // shown before the first screen appears (so it all appears together), and fetched quietly afterwards
   bootPictures: n => [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color",

@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.22";
+const VERSION = "0.10.24";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -1196,9 +1196,11 @@ async function giveFile(blob, name, download){
 
 /* ---- share to socials: the whole print on the table, in the shapes the apps use, so nothing gets cropped ----
    post & message 4:5 (1080 x 1350: Instagram and Facebook posts, Messages, WhatsApp)
-   story & reel 9:16 (1080 x 1920: Stories, Reels, TikTok), kept clear of the top and bottom where the apps put their buttons.
+   story & reel 1080 x 2340 (the shape of today's tall phones, so the wood reaches the screen edges instead of the app's plain
+   colour band; on a 9:16 screen the apps trim a little wood off the top and bottom). The print stays inside the middle 9:16,
+   clear of the apps' buttons at the top and bottom, and inside the middle 4:5 too, so it still shows whole if an app trims it to a post.
    The same for every theme: a theme only gives the picture underneath (shareBackground). */
-const SOCIAL = {post: {w: 1080, h: 1350, box: [90, 80, 900, 1190]}, story: {w: 1080, h: 1920, box: [110, 250, 860, 1330]}};
+const SOCIAL = {post: {w: 1080, h: 1350, box: [90, 80, 900, 1190]}, story: {w: 1080, h: 2340, box: [90, 500, 900, 1290]}};
 let shCache = {};
 async function socialMake(f){
   const S = SOCIAL[f], c = await renderPrintCanvas();
