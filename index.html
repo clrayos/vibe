@@ -663,6 +663,40 @@ body.printing .stage{height:auto!important;min-height:0!important;aspect-ratio:a
 /* a page waits for its pictures, then fades in all at once */
 body.pwait .cam,body.pwait .base,body.pwait .dv,body.pwait .pr{opacity:0;transition:none}
 .cam,.base,.dv,.pr{transition:opacity .3s ease}
+/* ===== welcome: the first screen ===== */
+.wel{display:none;text-align:center;padding:0 16px 12px}
+body.welcome .wel{display:block}
+body.welcome .cam,body.welcome .base,body.welcome .tray,body.welcome .pick,body.welcome .dv,body.welcome .pr{display:none!important}
+body.welcome .stage{height:auto!important;min-height:0!important;aspect-ratio:auto!important}
+.wel-fan{position:relative;height:clamp(170px,50vw,240px);margin:0 auto 18px}
+.wel-fan img{position:absolute;left:50%;top:0;height:100%;width:auto;filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.wel-fan img:nth-child(1){transform:translateX(-122%) translateY(14px) rotate(-9deg)}
+.wel-fan img:nth-child(2){transform:translateX(-50%) rotate(1deg);z-index:2}
+.wel-fan img:nth-child(3){transform:translateX(22%) translateY(14px) rotate(8deg)}
+.wel-t{display:inline-flex;align-items:center;gap:.3em;margin:0;font:400 clamp(30px,9vw,40px)/1.1 "Courier Prime","Courier New",monospace;color:#fff;letter-spacing:-.5px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.wel-t .spade{width:.6em;height:.7em}
+.wel-sub{margin:8px 0 4px;font:400 15px "Courier Prime","Courier New",monospace;color:#efe9df;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.wel-steps{margin:12px 0 6px;font:400 12px "Courier Prime","Courier New",monospace;letter-spacing:.12em;color:#cfc4b2;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#welGo{margin-top:18px;position:relative;z-index:3}
+body.welcome nav{display:none}
+.wel-in{position:relative;container-type:inline-size}
+.wel-fan,.wel-t,.wel-steps{position:relative;z-index:2}
+.wel-stk img{position:absolute;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
+.wel-stk .clip{left:50%;top:-6cqw;width:13cqw;transform:translateX(-50%) rotate(3deg)}
+.wel-stk .stamp{right:-1cqw;top:-3cqw;width:17cqw;transform:rotate(9deg)}
+.wel-stk .can{left:-5cqw;top:38cqw;width:22cqw;transform:rotate(-12deg)}
+.wel-stk .coffee{left:-20cqw;top:-20cqw;width:48cqw;z-index:4;transform:rotate(-20deg)}
+.wel-stk .slr{right:-23cqw;top:33cqw;width:46cqw;transform:rotate(-14deg)}
+/* choose your print: the button waits until a print is picked */
+.loadbtn.wait span::after{content:"_";animation:cursor 1.1s steps(1) infinite}
+/* tooltips: a cream note with a little arrow, gently bobbing; any tap hides it */
+.tip{position:absolute;z-index:70;left:0;top:0;transform:translate(-50%,-100%);margin-top:-10px;background:#f3ead6;color:#1a120a;font:400 13px/1.2 "Courier Prime","Courier New",monospace;padding:7px 12px;border-radius:8px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.4);pointer-events:none;opacity:0;transition:opacity .25s}
+.tip::after{content:"";position:absolute;left:var(--ax,50%);top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#f3ead6}
+.tip.on{opacity:1;animation:tipBob 1.6s ease-in-out infinite}
+.tip span::after{content:"_";animation:cursor 1.1s steps(1) infinite}
+.tip.nocur span::after{content:none}
+@keyframes tipBob{0%,100%{margin-top:-10px}50%{margin-top:-14px}}
+@media (prefers-reduced-motion:reduce){.tip.on,.tip span::after,.loadbtn.wait span::after{animation:none}}
 </style>
 </head>
 <body data-bg="black" class="booting">
@@ -675,10 +709,21 @@ body.pwait .cam,body.pwait .base,body.pwait .dv,body.pwait .pr{opacity:0;transit
   </header>
   <div class="stage">
     <nav aria-label="Steps">
-      <button type="button" aria-current="page" data-tab="booth">01 booth</button>
-      <button type="button" data-tab="develop">02 develop</button>
-      <button type="button" data-tab="print">03 print</button>
+      <button type="button" data-tab="booth">01 shoot</button>
+      <button type="button" data-tab="develop">02 customize</button>
+      <button type="button" data-tab="print">03 develop</button>
     </nav>
+    <section class="wel" id="wel" aria-label="Welcome"><div class="wel-in">
+      <div class="wel-stk" aria-hidden="true">
+        <img class="clip" src="themes/analog/stk-binder-clip.webp" alt=""><img class="stamp" src="themes/analog/stk-spade-stamp.webp" alt="">
+        <img class="can" src="themes/analog/stk-mono-400.webp" alt="">
+        <img class="coffee" src="themes/analog/wel-coffee.webp?v=1" alt=""><img class="slr" src="themes/analog/wel-camera.webp?v=1" alt="">
+      </div>
+      <div class="wel-fan" aria-hidden="true"><img src="themes/analog/print-strip.webp?v=596abc21" alt=""><img src="themes/analog/print-grid.webp?v=e75020f1" alt=""><img src="themes/analog/print-hero.webp?v=381f88ef" alt=""></div>
+      <h1 class="wel-t"><span class="spade" aria-hidden="true"></span>am.vibe_</h1>
+      <p class="wel-steps">shoot · customize · develop</p>
+      <button type="button" class="dv-cta" id="welGo"><span>start</span></button>
+    </div>    </section>
     <section class="pick" id="pick" aria-label="Choose your print">
       <h2>choose your print</h2>
       <div class="pick-list" role="radiogroup" aria-label="Print layout">
@@ -686,18 +731,18 @@ body.pwait .cam,body.pwait .base,body.pwait .dv,body.pwait .pr{opacity:0;transit
         <button type="button" class="pcard" data-layout="grid" role="radio" aria-checked="false"><img src="themes/analog/print-grid.webp?v=e75020f1" alt=""><span class="pc-t"><b>grid of 4</b><small>four portraits<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
         <button type="button" class="pcard" data-layout="hero" role="radio" aria-checked="false"><img src="themes/analog/print-hero.webp?v=381f88ef" alt=""><span class="pc-t"><b>hero + 3</b><small>one big + three small<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
       </div>
-      <button type="button" class="dv-cta loadbtn" id="loadCam"><span>start</span></button>
+      <button type="button" class="dv-cta loadbtn wait" id="loadCam" disabled><span>pick your print</span></button>
     </section>
-    <section class="dv" id="dv" aria-label="Develop">
+    <section class="dv" id="dv" aria-label="Customize">
       <div class="dv-scene" id="dvScene">
         <img class="dv-decor negl" alt="" data-src="themes/analog/dev-neg-long.webp?v=7dd9e7d3">
         <div class="dv-lt"><img alt="" data-src="themes/analog/dev-table.webp?v=d5a5f7ad"><div class="dv-paper" id="dvPaper"><canvas id="dvChrome"></canvas></div></div>
         <img class="dv-decor can" alt="" data-src="themes/analog/dev-canister.webp?v=949f70f6"><img class="dv-decor negs" alt="" data-src="themes/analog/dev-neg-short.webp?v=4dcc492b"><img class="dv-decor loupe" alt="" data-src="themes/analog/dev-loupe.webp?v=4b2c9417">
       </div>
       <div class="dv-acts"><button type="button" id="dvReshoot">reshoot</button><button type="button" id="dvAdjust">adjust</button><button type="button" id="dvStick">stickers</button><button type="button" id="dvCapBtn">caption</button></div>
-      <button type="button" class="dv-cta" id="dvPrint"><span>ready to print</span></button>
+      <button type="button" class="dv-cta" id="dvPrint"><span>ready to develop</span></button>
     </section>
-    <section class="pr" id="pr" aria-label="Print">
+    <section class="pr" id="pr" aria-label="Develop">
       <div class="pr-scene off" id="prScene">
         <img class="pr-decor negs2" alt="" data-src="themes/analog/dev-neg-long.webp?v=7dd9e7d3">
         <img class="pr-decor negs" alt="" data-src="themes/analog/dev-neg-long.webp?v=7dd9e7d3">
@@ -857,11 +902,12 @@ body.pwait .cam,body.pwait .base,body.pwait .dv,body.pwait .pr{opacity:0;transit
   <p class="dv-info">this roll will be cleared. save or share it first if you want to keep it.</p>
   <div class="dv-btns"><button type="button" class="keep" data-dvclose>keep this roll</button><button type="button" class="go" id="prAgainGo">make another</button></div>
 </div></div>
+<div class="tip" id="tip" aria-live="polite"><span id="tipT"></span></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
-const VERSION = "0.7.9";
+const VERSION = "0.8.10";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1138,11 +1184,11 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden" && !busy) camOff();
   // back on screen: if the camera was already allowed, turn it straight back on
   else if (document.visibilityState === "visible" && !stream && navigator.permissions && navigator.permissions.query)
-    navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !stream && !document.body.matches(".picking,.developing,.printing")) camOn(); }).catch(() => {});
+    navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !stream && !document.body.matches(".picking,.welcome,.developing,.printing")) camOn(); }).catch(() => {});
 });
 // camera already allowed before? open it straight away
 if (navigator.permissions && navigator.permissions.query) {
-  navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !document.body.matches(".picking,.developing,.printing")) camOn(); }).catch(() => {});
+  navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !document.body.matches(".picking,.welcome,.developing,.printing")) camOn(); }).catch(() => {});
 }
 
 /* ---------- the roll: 4 photos, kept full size for the develop page ---------- */
@@ -1255,7 +1301,7 @@ async function roll(){
   await wait(2000);                                    // a moment to see the last photo
   camOff(); loadSource(sample); screen.classList.add("done");   // then the viewfinder goes black and the message comes on
   // the message sits in the middle of the viewfinder, over the frozen last photo (no pop-up)
-  $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">photos are developing</span>';
+  $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">let’s make it yours</span>';
   tally("rolls"); tally("film-" + film);
   await wait(2600);                                    // then the roll goes to the light table
   if (shots === 4 && !document.body.classList.contains("picking")) START_DEVELOP(SHOTP);
@@ -1276,7 +1322,7 @@ $("upIn").addEventListener("change", async e => {
   shots = SHOTS.length; setFrames(shots);
   if (SHOTS[0]) {                     // the viewfinder stays black (camera off), with the message on it
     camOff(); screen.classList.add("done");
-    $("idle").innerHTML = shots === 4 ? '<span class="a">4 photos loaded.</span><span class="b">your photos are developing</span>'
+    $("idle").innerHTML = shots === 4 ? '<span class="a">your roll is full.</span><span class="b">let’s make it yours</span>'
                                       : `<span class="b">${shots} of 4 loaded, upload 4 for a full roll</span>`;
   }
   lock(false);
@@ -1465,7 +1511,7 @@ fitAll();
 let rzW1 = innerWidth;   // phones: Safari's bars sliding while you scroll only change the height, so ignore those (no shrinking mid-scroll)
 addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW1) return; rzW1 = innerWidth; CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; fitAll(); });
 /* ---------- show the page only once every image is ready, so it all appears together ---------- */
-const BOOT_IMAGES = [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "spade"]
+const BOOT_IMAGES = [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "spade", "stk-binder-clip", "stk-spade-stamp", "stk-mono-400", "wel-coffee", "wel-camera"]
   .map(n => `themes/analog/${n}.${n === "spade" ? "png" : "webp"}`);
 // while people choose their print: quietly fetch the camera parts in the background, the chosen camera first
 function warmCameras(){
@@ -1668,8 +1714,11 @@ function GUIDE(next){
 try { const l = localStorage.getItem("amvibe_layout"); if (LAYOUTS[l]) layout = l; } catch (e) {}
 let guideNext = 1;
 function setGuide(next){ guideNext = next || 1; GUIDE(guideNext); }   // next = the shot about to be taken (1..4): thin lines show exactly what prints
+let picked = false;          // choose your print opens with nothing picked, so people choose on purpose
 function showLayout(){
-  document.querySelectorAll(".pcard").forEach(b => b.setAttribute("aria-checked", String(b.dataset.layout === layout)));
+  document.querySelectorAll(".pcard").forEach(b => b.setAttribute("aria-checked", String(picked && b.dataset.layout === layout)));
+  const lb = $("loadCam"); lb.disabled = !picked; lb.classList.toggle("wait", !picked);
+  lb.firstChild.textContent = picked ? "start with " + LAYOUTS[layout] : "pick your print";
   $("chgName").textContent = LAYOUTS[layout];
   window.AMVIBE.layout = layout; setGuide(shots + 1 > 4 ? 1 : shots + 1);
 }
@@ -1681,7 +1730,17 @@ function fitPick(){           // the pick screen starts under the tabs and never
   const used = () => [...app.children].filter(el => getComputedStyle(el).position !== "fixed").reduce((h, el) => h + el.offsetHeight, 0);
   let th = 118, k = 0;            // short screens: smaller thumbnails, never scrolling
   while (used() > innerHeight && th > 56 && k++ < 40) { th -= 6; list.querySelectorAll(".pcard").forEach(c => c.style.setProperty("--th", th + "px")); }
+  evenOut(pk, $("loadCam"), nav.offsetTop + nav.offsetHeight);
 }
+/* share any spare room between the tabs and the footer equally, above and below a page's content */
+function evenOut(sec, last, base){
+  sec.style.paddingTop = base + "px";
+  const gap = document.querySelector(".foot").getBoundingClientRect().top - last.getBoundingClientRect().bottom - 14;
+  if (gap > 0) sec.style.paddingTop = base + gap / 2 + "px";
+}
+function fitWel(){ const nav = document.querySelector("nav"); evenOut($("wel"), $("welGo"), nav.offsetTop + nav.offsetHeight + 14); }
+$("welGo").addEventListener("click", async e => { await tapFx(e.currentTarget); openPick(); });
+addEventListener("resize", () => { if (document.body.classList.contains("welcome")) fitWel(); });
 /* ---------- every page appears in one go: its pictures load first (up to 4 s), then it fades in together ---------- */
 function whenLoaded(imgs, ms = 4000){
   const one = im => (im.complete && im.naturalWidth) ? Promise.resolve() : im.decode ? im.decode().catch(() => {}) : new Promise(r => { im.onload = im.onerror = r; });
@@ -1695,11 +1754,25 @@ function cssPics(sel){        // the pictures a part's styles draw (backgrounds,
 }
 let pwT = 0;
 async function pageIn(imgs){ const t = ++pwT; document.body.classList.add("pwait"); await whenLoaded(imgs); if (t === pwT) document.body.classList.remove("pwait"); }
-function openPick(){ if (busy) return; camOff(); document.body.classList.add("picking"); fitPick(); scrollTo(0, 0); }
-function closePick(){ useCam(camFor(layout)); CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; document.body.classList.add("pwait"); document.body.classList.remove("picking"); fitAll();
-  pageIn([$("cam").querySelector("img"), ...$("rolls").querySelectorAll("img"), ...cssPics(".plate,.pl-dial,.pl-socket,.plate .cap,.pl-lever")]); }
+function openPick(){ if (busy) return; camOff(); hideTip(); navTo(null); picked = false; showLayout(); document.body.classList.remove("welcome"); document.body.classList.add("picking"); fitPick(); scrollTo(0, 0); }
+let tipTO = 0, tipFilm = false;
+function showTip(target, text, ms = 6000, cursor = true){
+  const t = $("tip"), r = target.getBoundingClientRect(); if (!r.width) return;
+  $("tipT").textContent = text; t.classList.toggle("nocur", !cursor); t.classList.add("on");
+  const w = t.offsetWidth, cx = r.left + r.width / 2, x = Math.max(w / 2 + 8, Math.min(innerWidth - w / 2 - 8, cx));
+  t.style.left = x + scrollX + "px"; t.style.top = r.top + scrollY + "px"; t.style.setProperty("--ax", (50 + (cx - x) / w * 100) + "%");
+  clearTimeout(tipTO); tipTO = setTimeout(hideTip, ms);
+}
+function hideTip(){ clearTimeout(tipTO); $("tip").classList.remove("on"); }
+document.addEventListener("pointerdown", hideTip, true);   // any tap hides it
+addEventListener("resize", hideTip);
+function closePick(){ navTo("booth"); useCam(camFor(layout)); CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; document.body.classList.add("pwait"); document.body.classList.remove("picking"); fitAll();
+  pageIn([$("cam").querySelector("img"), ...$("rolls").querySelectorAll("img"), ...cssPics(".plate,.pl-dial,.pl-socket,.plate .cap,.pl-lever")]).then(() => {
+    if (tipFilm) return; tipFilm = true;                   // once per visit: point at the films
+    setTimeout(() => { if (!busy && !document.body.matches(".picking,.welcome,.developing,.printing")) showTip($("rolls"), "select your film", 6000, false); }, 700);
+  }); }
 document.querySelectorAll(".pcard").forEach(b => b.addEventListener("click", () => {
-  layout = b.dataset.layout; try { localStorage.setItem("amvibe_layout", layout); } catch (e) {} showLayout(); beep();
+  layout = b.dataset.layout; picked = true; try { localStorage.setItem("amvibe_layout", layout); } catch (e) {} showLayout(); beep();
 }));
 /* tape buttons: press down, a soft click and a buzz, so you know it took */
 function tapFx(btn){
@@ -1710,13 +1783,14 @@ function tapFx(btn){
   return wait(200);
 }
 $("loadCam").addEventListener("click", async e => {
+  if (!picked) return;
   tally("layout-" + layout);
   await tapFx(e.currentTarget);
   closePick(); camOn();             // camera turns on straight away (asks permission the first time)
 });
 $("chgPrint").addEventListener("click", openPick);
 document.querySelector('nav [data-tab="booth"]').addEventListener("click", () => { if (!NAV_BOOTH()) openPick(); });
-showLayout(); document.body.classList.add("picking"); fitPick();
+showLayout(); document.body.classList.add("welcome"); fitWel();   // no tab is lit on the welcome screen
 let rzW2 = innerWidth;
 addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW2) return; rzW2 = innerWidth; if (document.body.classList.contains("picking")) fitPick(); });
 
@@ -1886,8 +1960,9 @@ async function dvOpen(fresh){
   if (!DVIMG.length) { await developShots(); dvBuild(); } else dvBuild();
   await whenLoaded([...paper.querySelectorAll("img")]);   // the photos and stickers are ready, so the strip appears whole
   const on = () => { scene.classList.remove("off"); drawChromePreview(); };   // then the print fades in on the lit table
-  if (fresh && !rm) { const w = Math.max(0, 1300 - (Date.now() - t0)); dvT = [setTimeout(on, w), setTimeout(() => dvLock(false), w + 400)]; }
-  else { on(); dvLock(false); }
+  const tip = () => { if (document.body.classList.contains("developing")) showTip(document.querySelector(".dv-acts"), DV.layout === "strip" ? "customize your strip" : "customize your print"); };
+  if (fresh && !rm) { const w = Math.max(0, 1300 - (Date.now() - t0)); dvT = [setTimeout(on, w), setTimeout(() => dvLock(false), w + 400), setTimeout(tip, w + 900)]; }
+  else { on(); dvLock(false); if (fresh) setTimeout(tip, 600); }
 }
 function dvFit(){
   if (!document.body.classList.contains("developing")) return;
@@ -2003,7 +2078,7 @@ addEventListener("resize", () => { if (document.body.classList.contains("develop
 /* ---- came back to the page (or the phone reloaded it): pick up the roll where it was ---- */
 DB.get("roll").then(r => { if (!r || !r.shots || r.shots.length < 4 || Date.now() - (r.t || 0) > 48 * 3600e3) return;
   DV = r; delete DV.t;                                  // the last roll waits quietly in 02 develop; the page always starts on choose your print
-  setTimeout(() => { if (document.body.classList.contains("picking")) toast("your last roll is waiting in 02 develop"); }, 1400); });
+  setTimeout(() => { if (document.body.matches(".picking,.welcome")) toast("your last roll is waiting in 02 customize"); }, 1400); });
 
 /* ================= 03 print: the envelope =================
    Shows the exact file that saves. Strip of 4 can save the full 4x6 (2 strips) or a single strip. */
@@ -2029,6 +2104,7 @@ async function prRefresh(){
 const prName = () => { const d = new Date(DV.date); return `am.vibe-${String(d.getFullYear()).slice(2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}${prSingle() ? "-strip" : ""}.jpg`; };
 async function prOpen(fresh){
   if (!DV) return false;
+  hideTip();
   camOff(); dvCloseAll(); prT.forEach(clearTimeout);
   document.body.classList.remove("picking", "developing"); document.body.classList.add("printing"); navTo("print");
   prFit();
@@ -2092,7 +2168,7 @@ function RESET_ROLL(){ switchCam(camFor(layout)); loadSource(sample); SHOTS.leng
 function RESTORE_ROLL(lay){
   if (LAYOUTS[lay] && lay !== layout) { layout = lay; try { localStorage.setItem("amvibe_layout", layout); } catch (e) {} showLayout(); }
   useCam(camFor(layout)); shots = 4; setFrames(4); screen.classList.add("done");
-  $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">photos are developing</span>';
+  $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">let’s make it yours</span>';
 }
 
 }
