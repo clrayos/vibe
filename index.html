@@ -534,7 +534,7 @@ body.developing .stage{height:auto!important;min-height:0!important;aspect-ratio
 @media (max-width:340px){.dv-decor.negs{display:none}}
 .dv-scene.off .dv-lt>img{filter:brightness(.28) drop-shadow(0 8px 12px rgba(0,0,0,.5))}
 .dv-scene.off .dv-paper{opacity:0}
-.dv-scene.run .dv-lt>img{animation:dvFlick 1s ease-out both}
+.dv-scene.run .dv-lt>img,.dv-scene.lit .dv-lt>img{animation:dvFlick 1s ease-out both}
 .dv-scene.run .dv-paper{animation:dvAppear .6s ease-out .5s both}
 @keyframes dvFlick{0%{filter:brightness(.25) drop-shadow(0 8px 12px rgba(0,0,0,.5))}12%{filter:brightness(.9) drop-shadow(0 8px 12px rgba(0,0,0,.5))}18%{filter:brightness(.35) drop-shadow(0 8px 12px rgba(0,0,0,.5))}30%{filter:brightness(1.05) drop-shadow(0 8px 12px rgba(0,0,0,.5))}36%{filter:brightness(.6) drop-shadow(0 8px 12px rgba(0,0,0,.5))}55%,100%{filter:brightness(1) drop-shadow(0 8px 12px rgba(0,0,0,.5))}}
 @keyframes dvAppear{from{opacity:0}to{opacity:1}}
@@ -660,6 +660,9 @@ body.printing .stage{height:auto!important;min-height:0!important;aspect-ratio:a
 @keyframes prIn{0%{opacity:0;transform:translateY(-34cqw) rotate(-2deg)}25%{opacity:1}100%{transform:rotate(-2deg)}}
 @keyframes prStamp{0%{opacity:0;transform:rotate(-8deg) scale(1.8)}100%{opacity:.85;transform:rotate(-8deg) scale(1)}}
 @media (prefers-reduced-motion:reduce){.pr-scene.run .pr-paper,.pr-scene.run .pr-stamp,.pr-msg::after,.pick h2::after{animation:none}}
+/* a page waits for its pictures, then fades in all at once */
+body.pwait .cam,body.pwait .base,body.pwait .dv,body.pwait .pr{opacity:0;transition:none}
+.cam,.base,.dv,.pr{transition:opacity .3s ease}
 </style>
 </head>
 <body data-bg="black" class="booting">
@@ -858,7 +861,7 @@ body.printing .stage{height:auto!important;min-height:0!important;aspect-ratio:a
 
 <script>
 {
-const VERSION = "0.7.5";
+const VERSION = "0.7.9";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1096,6 +1099,7 @@ function camOff(){
   if (stream) stream.getVideoTracks().forEach(t => t.onended = null);
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   video.srcObject = null; live = false; screen.classList.remove("live");
+  loadSource(sample);                // the viewfinder goes black: never a frozen last frame while the camera is off
   screen.setAttribute("aria-label", "Viewfinder. Tap to open the camera");
 }
 async function torch(on){
@@ -1251,9 +1255,9 @@ async function roll(){
   await wait(2000);                                    // a moment to see the last photo
   camOff(); loadSource(sample); screen.classList.add("done");   // then the viewfinder goes black and the message comes on
   // the message sits in the middle of the viewfinder, over the frozen last photo (no pop-up)
-  $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">photos are ready to develop</span>';
+  $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">photos are developing</span>';
   tally("rolls"); tally("film-" + film);
-  await wait(1600);                                    // then the roll goes to the light table
+  await wait(2600);                                    // then the roll goes to the light table
   if (shots === 4 && !document.body.classList.contains("picking")) START_DEVELOP(SHOTP);
 }
 $("shutter").addEventListener("click", roll);
@@ -1270,9 +1274,13 @@ $("upIn").addEventListener("change", async e => {
     if (url) SHOTS.push(url);
   }
   shots = SHOTS.length; setFrames(shots);
-  if (SHOTS[0]) { camOff(); showStill(SHOTS[0]); }
+  if (SHOTS[0]) {                     // the viewfinder stays black (camera off), with the message on it
+    camOff(); screen.classList.add("done");
+    $("idle").innerHTML = shots === 4 ? '<span class="a">4 photos loaded.</span><span class="b">your photos are developing</span>'
+                                      : `<span class="b">${shots} of 4 loaded, upload 4 for a full roll</span>`;
+  }
   lock(false);
-  if (shots === 4) { toast("4 photos loaded, ready to develop"); setTimeout(() => START_DEVELOP([0, 0, 0, 0]), 1200); }
+  if (shots === 4) setTimeout(() => START_DEVELOP([0, 0, 0, 0]), 2600);
   else toast(`${shots} photo${shots === 1 ? "" : "s"} loaded, pick 4 for a full roll`);
 });
 
@@ -1674,8 +1682,22 @@ function fitPick(){           // the pick screen starts under the tabs and never
   let th = 118, k = 0;            // short screens: smaller thumbnails, never scrolling
   while (used() > innerHeight && th > 56 && k++ < 40) { th -= 6; list.querySelectorAll(".pcard").forEach(c => c.style.setProperty("--th", th + "px")); }
 }
+/* ---------- every page appears in one go: its pictures load first (up to 4 s), then it fades in together ---------- */
+function whenLoaded(imgs, ms = 4000){
+  const one = im => (im.complete && im.naturalWidth) ? Promise.resolve() : im.decode ? im.decode().catch(() => {}) : new Promise(r => { im.onload = im.onerror = r; });
+  return Promise.race([Promise.all(imgs.filter(Boolean).map(one)), wait(ms)]);
+}
+function cssPics(sel){        // the pictures a part's styles draw (backgrounds, border images), as images to wait for
+  const urls = new Set();
+  document.querySelectorAll(sel).forEach(el => [getComputedStyle(el), getComputedStyle(el, "::before")].forEach(cs =>
+    [cs.backgroundImage, cs.borderImageSource].forEach(v => [...String(v || "").matchAll(/url\("?([^")]+)"?\)/g)].forEach(m => urls.add(m[1])))));
+  return [...urls].map(u => { const i = new Image(); i.src = u; return i; });
+}
+let pwT = 0;
+async function pageIn(imgs){ const t = ++pwT; document.body.classList.add("pwait"); await whenLoaded(imgs); if (t === pwT) document.body.classList.remove("pwait"); }
 function openPick(){ if (busy) return; camOff(); document.body.classList.add("picking"); fitPick(); scrollTo(0, 0); }
-function closePick(){ useCam(camFor(layout)); CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; document.body.classList.remove("picking"); fitAll(); }
+function closePick(){ useCam(camFor(layout)); CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; document.body.classList.add("pwait"); document.body.classList.remove("picking"); fitAll();
+  pageIn([$("cam").querySelector("img"), ...$("rolls").querySelectorAll("img"), ...cssPics(".plate,.pl-dial,.pl-socket,.plate .cap,.pl-lever")]); }
 document.querySelectorAll(".pcard").forEach(b => b.addEventListener("click", () => {
   layout = b.dataset.layout; try { localStorage.setItem("amvibe_layout", layout); } catch (e) {} showLayout(); beep();
 }));
@@ -1856,12 +1878,15 @@ async function dvOpen(fresh){
   camOff(); document.body.classList.remove("picking", "printing"); document.body.classList.add("developing"); navTo("develop");
   dvEl.style.paddingTop = (document.querySelector("nav").offsetTop + document.querySelector("nav").offsetHeight - 4) + "px";
   dvArt(); scrollTo(0, 0); dvCloseAll(); dvLock(true); dvFit();
-  dvT.forEach(clearTimeout); scene.classList.remove("run"); scene.classList.add("off");
+  dvT.forEach(clearTimeout); scene.classList.remove("run", "lit"); scene.classList.add("off");
+  await pageIn([...dvEl.querySelectorAll("img[data-src]"), ...cssPics("#dvPrint")]);
+  const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (fresh && !rm) setTimeout(() => scene.classList.add("lit"), 200);   // the light table flickers on straight away, while the photos develop
   const t0 = Date.now();
   if (!DVIMG.length) { await developShots(); dvBuild(); } else dvBuild();
-  const rm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const on = () => { scene.classList.remove("off"); void scene.offsetWidth; if (fresh && !rm) scene.classList.add("run"); drawChromePreview(); };
-  if (fresh && !rm) { dvT = [setTimeout(on, Math.max(0, 1800 - (Date.now() - t0))), setTimeout(() => dvLock(false), Math.max(0, 1800 - (Date.now() - t0)) + 1100)]; }
+  await whenLoaded([...paper.querySelectorAll("img")]);   // the photos and stickers are ready, so the strip appears whole
+  const on = () => { scene.classList.remove("off"); drawChromePreview(); };   // then the print fades in on the lit table
+  if (fresh && !rm) { const w = Math.max(0, 1300 - (Date.now() - t0)); dvT = [setTimeout(on, w), setTimeout(() => dvLock(false), w + 400)]; }
   else { on(); dvLock(false); }
 }
 function dvFit(){
@@ -2012,6 +2037,7 @@ async function prOpen(fresh){
   $("prKind").hidden = DV.layout !== "strip"; prKindShow(); prFit();
   const d = new Date(DV.date); $("prDate").textContent = `${String(d.getFullYear()).slice(2)} ${MON[d.getMonth()]} ${p2(d.getDate())}`;
   prScene.classList.remove("run"); prScene.classList.add("off");
+  await pageIn([...prEl.querySelectorAll("img[data-src]"), ...cssPics("#prSave")]);
   try { if (!DVIMG.length) await developShots(); await prRefresh(); } catch (e) { toast("couldn't make your print, please try again"); }
   if (!document.body.classList.contains("printing")) return true;      // left while it was being made
   prScene.classList.remove("off"); void prScene.offsetWidth;
@@ -2066,7 +2092,7 @@ function RESET_ROLL(){ switchCam(camFor(layout)); loadSource(sample); SHOTS.leng
 function RESTORE_ROLL(lay){
   if (LAYOUTS[lay] && lay !== layout) { layout = lay; try { localStorage.setItem("amvibe_layout", layout); } catch (e) {} showLayout(); }
   useCam(camFor(layout)); shots = 4; setFrames(4); screen.classList.add("done");
-  $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">photos are ready to develop</span>';
+  $("idle").innerHTML = '<span class="a">your roll is full.</span><span class="b">photos are developing</span>';
 }
 
 }
