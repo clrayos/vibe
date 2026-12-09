@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="dark">
 <title>am.vibe booth preview</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png?v=1aa8e7bd">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="am.vibe">
@@ -41,7 +41,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 header{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 7px;background:#000;color:#fff}
 .logo{font-weight:400;font-size:17px;letter-spacing:-.3px}
 .logo{display:inline-flex;align-items:center;gap:7px}
-.spade{width:13px;height:15px;background:currentColor;-webkit-mask:url(themes/analog/spade.png?v=043e6791) center/contain no-repeat;mask:url(themes/analog/spade.png?v=043e6791) center/contain no-repeat;transform:translateY(-1px)}
+.spade{width:21px;height:21px;background:currentColor;-webkit-mask:url(themes/analog/logo-mark.png?v=2) center/contain no-repeat;mask:url(themes/analog/logo-mark.png?v=2) center/contain no-repeat;transform:translateY(-1px)}   /* the am.vibe mark */
 .roll-no{font:400 12px/1 "Courier Prime",ui-monospace,monospace;color:#bdbdbd;letter-spacing:.2px}
 .stage{position:relative;background:#1b130c;aspect-ratio:1/1.0;overflow:hidden}
 .stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;z-index:1;background:linear-gradient(rgba(16,14,13,0),rgba(16,14,13,.9));pointer-events:none}
@@ -897,7 +897,7 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
 </div>
 <div id="a2hs" hidden role="dialog" aria-modal="true" aria-labelledby="a2hsT">
   <div class="sheet">
-    <div class="hd"><img src="icon-180.png?v=1aa8e7bd" alt=""><div><h3 id="a2hsT">Take <span>am.vibe</span> home</h3><div class="sub">Add the booth to your Home Screen</div></div><button class="x" id="a2hsX" aria-label="Close">&times;</button></div>
+    <div class="hd"><img src="icon-180.png?v=3" alt=""><div><h3 id="a2hsT">Take <span>am.vibe</span> home</h3><div class="sub">Add the booth to your Home Screen</div></div><button class="x" id="a2hsX" aria-label="Close">&times;</button></div>
     <ol id="a2hsSteps"><li>1&nbsp; Tap <b>Share</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> &nbsp;<span>(or &middot;&middot;&middot; then Share)</span></li><li>2&nbsp; Tap <b>Add to Home Screen</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></li></ol>
     <button class="ok" id="a2hsOk">Got it</button>
   </div>
@@ -941,7 +941,7 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
 
 <script>
 {
-const VERSION = "0.9.7";
+const VERSION = "0.9.10";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1570,8 +1570,8 @@ fitAll();
 let rzW1 = innerWidth;   // phones: Safari's bars sliding while you scroll only change the height, so ignore those (no shrinking mid-scroll)
 addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW1) return; rzW1 = innerWidth; CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; fitAll(); });
 /* ---------- show the page only once every image is ready, so it all appears together ---------- */
-const BOOT_IMAGES = [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color", "spade", "stk-binder-clip", "stk-spade-stamp", "stk-mono-400", "wel-coffee", "wel-camera"]
-  .map(n => `themes/analog/${n}.${n === "spade" ? "png" : "webp"}`);
+const BOOT_IMAGES = [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color", "logo-mark", "stk-binder-clip", "stk-spade-stamp", "stk-mono-400", "wel-coffee", "wel-camera"]
+  .map(n => `themes/analog/${n}.${n === "logo-mark" ? "png" : "webp"}`);
 // while people choose their print: quietly fetch the camera parts in the background, the chosen camera first
 function warmCameras(){
   const cw = innerWidth < 700 ? innerWidth * Z_PHONE : Math.min(innerWidth, 900) * Z_FULL;
