@@ -460,7 +460,7 @@ body.picking .stage{height:auto!important;min-height:0!important}
 .pcard[aria-checked=true] b{color:#f0a64a}
 .pcard[aria-checked=true] i{border-color:#f0a64a;background:radial-gradient(#f0a64a 45%,transparent 50%)}
 .pcard:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.pcard:active{transform:scale(.985)}
+
 .loadbtn{margin:18px auto 0!important}
 /* small "print: strip of 4 · change" under the shutter */
 .chg{order:3;background:none;border:0;padding:2px 4px;font:400 12px "Courier New","Courier Prime",monospace;color:#cfc4b2;cursor:pointer}
@@ -784,7 +784,7 @@ body,body[data-bg]{min-height:100vh;min-height:100lvh}
 
 <script>
 {
-const VERSION = "0.6.8";
+const VERSION = "0.6.9";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1380,7 +1380,8 @@ function fitAll(){
   }
 }
 fitAll();
-addEventListener("resize", () => { CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; fitAll(); });
+let rzW1 = innerWidth;   // phones: Safari's bars sliding while you scroll only change the height, so ignore those (no shrinking mid-scroll)
+addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW1) return; rzW1 = innerWidth; CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; fitAll(); });
 /* ---------- show the page only once every image is ready, so it all appears together ---------- */
 const BOOT_IMAGES = [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "spade"]
   .map(n => `themes/analog/${n}.${n === "spade" ? "png" : "webp"}`);
@@ -1620,7 +1621,8 @@ $("loadCam").addEventListener("click", async e => {
 $("chgPrint").addEventListener("click", openPick);
 document.querySelector('nav [data-tab="booth"]').addEventListener("click", () => { if (!NAV_BOOTH()) openPick(); });
 showLayout(); document.body.classList.add("picking"); fitPick();
-addEventListener("resize", () => { if (document.body.classList.contains("picking")) fitPick(); });
+let rzW2 = innerWidth;
+addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW2) return; rzW2 = innerWidth; if (document.body.classList.contains("picking")) fitPick(); });
 
 /* rewind knob on the shutter strip: spins (like rewinding the film), then back to "choose your print" */
 $("rewind").addEventListener("click", e => {
