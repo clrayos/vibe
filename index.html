@@ -607,6 +607,8 @@ body.developing .stage{height:auto!important;min-height:0!important;aspect-ratio
 /* steady background while scrolling: the page grows with its content (no black band under it), and the walnut is sized to
    the largest screen height, so Safari's bars sliding in and out never resize it (that was the flash) */
 html,body{height:auto!important}
+/* shutter plate: its own layer, so Safari doesn't repaint its shadow (flicker) while the page scrolls */
+.plate{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform}
 body,body[data-bg]{min-height:100vh;min-height:100lvh}
 .app{min-height:100vh;min-height:100svh}
 </style>
@@ -784,7 +786,7 @@ body,body[data-bg]{min-height:100vh;min-height:100lvh}
 
 <script>
 {
-const VERSION = "0.6.9";
+const VERSION = "0.6.10";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
