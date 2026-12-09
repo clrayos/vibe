@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.8";
+const VERSION = "0.10.9";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -640,10 +640,12 @@ if (DESK) (() => {
 
 /* ---------- new version check ----------
    Every 5 minutes, and whenever the app comes back to the screen, read version.json (written by build_vibe.py).
-   If it's newer, show the Refresh card, but only when nothing would be lost: no roll in progress, no photos yet. */
+   If it's newer, show the Refresh card, but only when nothing would be lost: not in the middle of shooting a roll.
+   A finished roll is saved, so the card can show in customize and develop too (after a refresh it waits in 02 customize). */
 (() => {
   const up = $("up"); let newer = false, snooze = 0;
-  const calm = () => { if (busy || shots > 0 || SHOTS.length) return false;
+  const calm = () => { const cl = document.body.classList, midRoll = !cl.contains("developing") && !cl.contains("printing") && ((shots > 0 && shots < 4) || upPart);
+    if (busy || midRoll) return false;
     return !["gb", "cb", "nc", "ia", "a2hs"].some(i => $(i) && !$(i).hidden); };
   const show = () => { if (!newer || !up.hidden || Date.now() < snooze || !calm()) return;
     up.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => up.classList.add("on"))); };
@@ -944,16 +946,19 @@ async function dvOpen(fresh){
   if (fresh && !rm) { const w = Math.max(0, 1300 - (Date.now() - t0)); dvT = [setTimeout(on, w), setTimeout(() => dvLock(false), w + 400), setTimeout(tip, w + 500)]; }
   else { on(); dvLock(false); if (fresh) setTimeout(tip, 600); }
 }
+/* computers and tablets: the biggest scene that still fits the screen, with its words and buttons growing with it (up to 1.5x) */
+function fitBig(sc, bits, over){
+  const most = Math.min(sc.parentElement.clientWidth, 720), set = w => { sc.style.width = w + "px"; bits.forEach(b => b.style.zoom = Math.min(1.5, Math.max(1, w / 440)).toFixed(3)); };
+  let lo = Math.min(most, 140), hi = most;
+  set(hi); if (over() <= 0) return;
+  for (let k = 0; k < 12 && hi - lo > 4; k++) { const mid = Math.round((lo + hi) / 2); set(mid); if (over() <= 0) lo = mid; else hi = mid; }
+  set(lo);
+}
 function dvFit(){
   if (!document.body.classList.contains("developing")) return;
   const sc = scene, bits = dvEl.querySelectorAll(".dv-hint,.dv-acts,#dvPrint,#dvReshoot");
   sc.style.width = ""; bits.forEach(b => b.style.zoom = "");
-  if (innerWidth >= 700) for (let k = 0; k < 3; k++) {          // computers: the table fills the screen height, the buttons and words grow with it
-    const z = Math.min(1.5, Math.max(1, sc.offsetWidth / 440)); bits.forEach(b => b.style.zoom = z.toFixed(3));
-    const need = $("dvReshoot").getBoundingClientRect().bottom + scrollY + 10 - innerHeight;
-    if (need <= 0) break;
-    const w = sc.offsetWidth, h = sc.offsetHeight; sc.style.width = Math.round(w * Math.max(.3, (h - need) / h)) + "px";
-  }
+  if (innerWidth >= 700) fitBig(sc, bits, () => $("dvReshoot").getBoundingClientRect().bottom + scrollY + 10 - innerHeight);   // computers and tablets
   drawChromePreview();
 }
 let rzW3 = innerWidth;   // phones: the light table always uses the full width; Safari's bars sliding never resize it
@@ -1116,12 +1121,9 @@ function prFit(){
   const nav = document.querySelector("nav"), base = nav.offsetTop + nav.offsetHeight + 14, sc = prScene;
   const desk = innerWidth >= 700, bits = prEl.querySelectorAll(".pr-msg,#prKind,#prSave,.pr-links");
   prEl.style.paddingTop = base + "px"; prEl.style.paddingBottom = "14px"; sc.style.width = ""; bits.forEach(b => b.style.zoom = "");
-  for (let k = 0; k < (desk ? 3 : 1); k++) {
-    if (desk) { const z = Math.min(1.5, Math.max(1, sc.offsetWidth / 440)); bits.forEach(b => b.style.zoom = z.toFixed(3)); }   // computers: words and buttons grow with the scene
-    const over = document.querySelector(".foot").getBoundingClientRect().bottom + scrollY - innerHeight;
-    if (over <= 0) break;
-    const w = sc.offsetWidth; sc.style.width = Math.round(Math.max(w * (desk ? .3 : .74), w - over / 1.06)) + "px";   // the scene is 1.06x as tall as wide
-  }
+  const over = () => document.querySelector(".foot").getBoundingClientRect().bottom + scrollY - innerHeight;
+  if (desk) fitBig(sc, bits, over);   // computers and tablets
+  else if (over() > 0) { const w = sc.offsetWidth; sc.style.width = Math.round(Math.max(w * .74, w - over() / 1.06)) + "px"; }   // phones: the scene is 1.06x as tall as wide
   const gap = document.querySelector(".foot").getBoundingClientRect().top - $("prAgain").getBoundingClientRect().bottom - 14;
   if (gap > 0) prEl.style.paddingTop = base + gap / 2 + "px";
 }

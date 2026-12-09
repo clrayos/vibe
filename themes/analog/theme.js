@@ -173,7 +173,7 @@ return {
   },
   // shown before the first screen appears (so it all appears together), and fetched quietly afterwards
   bootPictures: n => [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color",
-                      "stk-binder-clip", "stk-spade-stamp", "stk-mono-400", "wel-coffee", "wel-camera"].map(f => B + f + ".webp"),
+                      "stk-binder-clip", "stk-spade-stamp", "stk-mono-400", "stk-golden-200", "wel-coffee", "wel-camera"].map(f => B + f + ".webp"),
   warmPictures: ["roll-mono", "roll-clear", "roll-golden", "roll-cinema", "sh-shoot", "sh-lever", "sh-dial", "sh-socket", "plate-3slice"].map(f => B + f + ".webp"),
 
   /* ---------- scenes: the theme's own markup, placed into the app's empty slots ---------- */
@@ -181,7 +181,7 @@ return {
     welcome: `
       <div class="wel-stk" aria-hidden="true">
         <img class="clip" src="${B}stk-binder-clip.webp" alt=""><img class="stamp" src="${B}stk-spade-stamp.webp" alt="">
-        <img class="can" src="${B}stk-mono-400.webp" alt="">
+        <img class="can2" src="${B}stk-golden-200.webp" alt=""><img class="can" src="${B}stk-mono-400.webp" alt="">
         <img class="coffee" src="${B}wel-coffee.webp" alt=""><img class="slr" src="${B}wel-camera.webp" alt="">
       </div>
       <div class="wel-fan" aria-hidden="true"><img src="${B}print-strip.webp" alt=""><img src="${B}print-grid.webp" alt=""><img src="${B}print-hero.webp" alt=""></div>
