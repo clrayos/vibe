@@ -188,8 +188,14 @@ return {
     stickersCount: "{n} of {max} stickers · drag to move · red dot to resize & turn", stickersHint: "tap to add · up to {max} stickers",
     printFailed: "couldn’t make your print, please try again",
     savePrint: "save your print", savedToast: "saved, it’s in your downloads", sharedToast: "all done, enjoy your print",
-    savedBtn: "saved ✓", doneBtn: "done ✓", printTip: "tip: print 2 copies so everyone gets one"
+    savedBtn: "saved ✓", doneBtn: "done ✓", printTip: "tip: print 2 copies so everyone gets one",
+    shareLink: "share to socials", shareTitle: "share to socials",
+    sharePost: "post & message", sharePostSub: "4:5 \u00b7 the whole print, nothing cropped",
+    shareStory: "story & reel", shareStorySub: "9:16 \u00b7 the whole print, nothing cropped",
+    sharePreparing: "getting it ready\u2026", shareFailed: "couldn\u2019t make that one, please try again"
   },
+  // shared to socials: the print sits on this picture (portrait, so it fills 4:5 and 9:16). Leave it out for a plain dark background.
+  shareBackground: B + "walnut-m.webp",
   // shown before the first screen appears (so it all appears together), and fetched quietly afterwards
   bootPictures: n => [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color",
                       "stk-binder-clip", "stk-spade-stamp", "stk-mono-400", "stk-golden-200", "wel-coffee", "wel-camera"].map(f => B + f + ".webp"),

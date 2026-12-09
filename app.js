@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.19";
+const VERSION = "0.10.21";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -680,7 +680,7 @@ const LAYOUTS = {strip:"strip of 4", grid:"grid of 4", hero:"hero + 3"};
 let layout = "strip";
 
 /* ================= 02 develop: the light table =================
-   The print is drawn from TPL (units of a 283 x 424.5 print = 4x6). The screen and the saved 2400x3600 file
+   The print is drawn from TPL (units of a 283 x 424.5 print = 4x6). The screen and the saved 1800x2700 file
    use the same numbers: film strips + footer are painted by paintChrome() on both, photos use the same crop window. */
 var PW_U = 283, PH_U = 424.5, FY = 392;
 var TPL = {strip:{films:[], cells:[], bars:[]}, grid:{films:[], cells:[], bars:[[0, 283]]}, hero:{films:[], cells:[], bars:[[0, 283]]}};
@@ -1069,22 +1069,25 @@ paper.addEventListener("pointerdown", e => {
   addEventListener("pointermove", mv); addEventListener("pointerup", up); addEventListener("pointercancel", up);
 });
 
-/* ---- ready to print: the 4x6 file (2400 x 3600), same drawing as the screen ---- */
+/* ---- ready to print: the 4x6 file, same drawing as the screen ----
+   1800 x 2700 is 450 dpi on a 4x6: sharper than photo labs print (300 dpi), and about half the size of 2400 x 3600,
+   so sharing to Instagram, TikTok or Messages opens much faster */
+const PRINT_W = 1800, PRINT_H = 2700;
 async function renderPrintCanvas(){
   try { await Promise.all([document.fonts.load('700 40px "Courier Prime"'), document.fonts.load('400 40px "Courier Prime"')]); } catch (e) {}
-  const k = 2400 / PW_U, c = document.createElement("canvas"); c.width = 2400; c.height = 3600;
+  const k = PRINT_W / PW_U, c = document.createElement("canvas"); c.width = PRINT_W; c.height = PRINT_H;
   const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
   paintChrome(x, k);
   const ims = await Promise.all(DVIMG.map(d => loadImg(d.url)));
   for (const cell of TPL[DV.layout].cells){ const [cx, cy, cw, ch] = cell.r, r = win(cell.i, cw / ch);
     x.drawImage(ims[cell.i], r.x, r.y, r.w, r.h, cx * k, cy * k, cw * k, ch * k); }
-  for (const s of DV.stickers){ const im = await loadImg(stkSrc(s.name)), w = 2400 * .24 * s.s, h = w * im.naturalHeight / im.naturalWidth;
-    x.save(); x.translate(s.x / 100 * 2400, s.y / 100 * 3600); x.rotate(s.r * Math.PI / 180);
+  for (const s of DV.stickers){ const im = await loadImg(stkSrc(s.name)), w = PRINT_W * .24 * s.s, h = w * im.naturalHeight / im.naturalWidth;
+    x.save(); x.translate(s.x / 100 * PRINT_W, s.y / 100 * PRINT_H); x.rotate(s.r * Math.PI / 180);
     x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = 1.5 * k / 2.83 * 2; x.shadowOffsetY = 1.5 * k / 2.83 * 2;
     x.drawImage(im, -w / 2, -h / 2, w, h); x.restore(); }
   return c;
 }
-const toJpg = c => new Promise(r => c.toBlob(r, "image/jpeg", .94));
+const toJpg = c => new Promise(r => c.toBlob(r, "image/jpeg", .92));
 async function renderPrint(){ return toJpg(await renderPrintCanvas()); }
 $("dvPrint").addEventListener("click", async () => {
   if (!dvReady) return; tapFx($("dvPrint")); await wait(180); prOpen(true);
@@ -1105,18 +1108,18 @@ DB.get("roll").then(r => { if (!r || !r.shots || r.shots.length < 4 || !r.shots.
 const prEl = $("pr"), prScene = $("prScene");
 let prKind = "full", prBlob = null, prURL = "", prReady = false, prT = [];
 const MON = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-function prLock(on){ prReady = !on; prEl.querySelectorAll("#prSave,#prAgain,#prDl,.pr-kind button").forEach(b => b.disabled = on); }
+function prLock(on){ prReady = !on; prEl.querySelectorAll("#prSave,#prAgain,#prDl,#prSocial,.pr-kind button").forEach(b => b.disabled = on); }
 function prKindShow(){ $("prKind").querySelectorAll("button").forEach(b => { const on = b.dataset.k === prKind; b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); }); }
 const prSingle = () => DV && DV.layout === "strip" && prKind === "strip";
 async function prMake(){
   const c = await renderPrintCanvas();
   if (!prSingle()) return toJpg(c);
-  const s = document.createElement("canvas"); s.width = 1200; s.height = 3600;        // the left strip: half of the 4x6
-  s.getContext("2d").drawImage(c, 0, 0, 1200, 3600, 0, 0, 1200, 3600);
+  const s = document.createElement("canvas"); s.width = PRINT_W / 2; s.height = PRINT_H;        // the left strip: half of the 4x6
+  s.getContext("2d").drawImage(c, 0, 0, PRINT_W / 2, PRINT_H, 0, 0, PRINT_W / 2, PRINT_H);
   return toJpg(s);
 }
 async function prRefresh(){
-  prBlob = await prMake();
+  shCache = {}; prBlob = await prMake();
   if (prURL) URL.revokeObjectURL(prURL); prURL = URL.createObjectURL(prBlob);
   const im = $("prImg"); await new Promise(r => { im.onload = im.onerror = r; im.src = prURL; });
   $("prPaper").classList.toggle("strip", prSingle());
@@ -1166,21 +1169,62 @@ $("prKind").addEventListener("click", async e => {
 async function prGive(download){
   if (!prReady || !prBlob) return;
   tapFx(download ? $("prDl") : $("prSave"));
-  const name = prName(), file = new File([prBlob], name, {type: "image/jpeg"});
   tally(download ? "downloads" : "saves"); tally("prints"); tally("print-" + DV.layout + (prSingle() ? "-single" : ""));
-  const canShare = !DESK && !!(navigator.canShare && navigator.canShare({files: [file]}));
-  let done = "", kind = "";
-  if (!download && canShare) {                       // phones: the share sheet (Instagram, Messages, Save Image, Print…)
-    try { await navigator.share({files: [file]}); done = C("sharedToast"); kind = "done"; }   // the sheet doesn't say which one they picked
-    catch (e) {}                                     // closed without choosing: no message
-  } else {
-    const a = document.createElement("a"); a.href = URL.createObjectURL(prBlob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000); done = C("savedToast"); kind = "saved";
-  }
-  if (!done) return;
-  toast(done); prDone(kind === "saved" ? C("savedBtn") : C("doneBtn"));
+  const kind = await giveFile(prBlob, prName(), download);
+  if (!kind) return;
+  toast(kind === "saved" ? C("savedToast") : C("sharedToast")); prDone(kind === "saved" ? C("savedBtn") : C("doneBtn"));
   if (DV.layout !== "strip") setTimeout(() => toast(C("printTip")), 3000);
 }
+/* hand a file over: phones get the share sheet (Instagram, Messages, Save Image, Print…), computers a download.
+   Returns "done", "saved", or "" when the sheet was closed without choosing. */
+async function giveFile(blob, name, download){
+  const file = new File([blob], name, {type: "image/jpeg"});
+  const canShare = !DESK && !!(navigator.canShare && navigator.canShare({files: [file]}));
+  if (!download && canShare) { try { await navigator.share({files: [file]}); return "done"; } catch (e) { return ""; } }   // the sheet doesn't say which one they picked
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); return "saved";
+}
+
+/* ---- share to socials: the whole print on the table, in the shapes the apps use, so nothing gets cropped ----
+   post & message 4:5 (1080 x 1350: Instagram and Facebook posts, Messages, WhatsApp)
+   story & reel 9:16 (1080 x 1920: Stories, Reels, TikTok), kept clear of the top and bottom where the apps put their buttons.
+   The same for every theme: a theme only gives the picture underneath (shareBackground). */
+const SOCIAL = {post: {w: 1080, h: 1350, box: [90, 80, 900, 1190]}, story: {w: 1080, h: 1920, box: [110, 250, 860, 1330]}};
+let shCache = {};
+async function socialMake(f){
+  const S = SOCIAL[f], c = await renderPrintCanvas();
+  let src = c, sw = PRINT_W, sh = PRINT_H;
+  if (prSingle()) sw = PRINT_W / 2;                                       // single strip: just the left strip
+  const o = document.createElement("canvas"); o.width = S.w; o.height = S.h; const x = o.getContext("2d");
+  x.fillStyle = "#14110f"; x.fillRect(0, 0, S.w, S.h);
+  if (T.shareBackground) try { const bg = await loadImg(T.shareBackground), k = Math.max(S.w / bg.naturalWidth, S.h / bg.naturalHeight);
+    x.drawImage(bg, (S.w - bg.naturalWidth * k) / 2, (S.h - bg.naturalHeight * k) / 2, bg.naturalWidth * k, bg.naturalHeight * k); } catch (e) {}
+  const v = x.createRadialGradient(S.w / 2, S.h / 2, S.h * .2, S.w / 2, S.h / 2, S.h * .75);   // soft light in the middle, darker edges
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)"); x.fillStyle = v; x.fillRect(0, 0, S.w, S.h);
+  const [bx, by, bw, bh] = S.box, k = Math.min(bw / sw, bh / sh), w = sw * k, h = sh * k, px = bx + (bw - w) / 2, py = by + (bh - h) / 2;
+  x.save(); x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 36; x.shadowOffsetY = 14; x.fillStyle = "#000"; x.fillRect(px, py, w, h); x.restore();
+  x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, sw, sh, px, py, w, h);
+  return new Promise(res => o.toBlob(res, "image/jpeg", .9));
+}
+async function shPrepare(){
+  const key = prKind, opts = $("shOpts").querySelectorAll("button");
+  if (shCache.key === key && shCache.post && shCache.story) return;
+  opts.forEach(b => b.disabled = true); $("shInfo").textContent = C("sharePreparing");
+  try { const post = await socialMake("post"), story = await socialMake("story"); shCache = {key, post, story}; $("shInfo").textContent = ""; }
+  catch (e) { $("shInfo").textContent = C("shareFailed"); }
+  opts.forEach(b => b.disabled = false);
+}
+$("shT").textContent = C("shareTitle"); $("prSocial").textContent = C("shareLink");
+$("shPost").textContent = C("sharePost"); $("shPostSub").textContent = C("sharePostSub");
+$("shStory").textContent = C("shareStory"); $("shStorySub").textContent = C("shareStorySub");
+$("prSocial").addEventListener("click", () => { if (!prReady) return; dvCloseAll(); $("prsShare").classList.add("open"); dvMode = "share"; shPrepare(); });
+$("shOpts").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const f = b.dataset.f, blob = shCache.key === prKind && shCache[f]; if (!blob) return;    // made when the drawer opened, so the share sheet opens straight away
+  tally("share-" + f);
+  const kind = await giveFile(blob, prName().replace(/\.jpg$/, "-" + f + ".jpg"));
+  if (kind) toast(kind === "saved" ? C("savedToast") : C("sharedToast"));
+});
 let prDoneT = 0;
 function prDone(label){                              // the tape button confirms for a moment
   const sp = $("prSave").firstChild; clearTimeout(prDoneT); sp.textContent = label;

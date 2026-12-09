@@ -16,8 +16,8 @@
 <link rel="preload" as="image" href="themes/analog/walnut.webp" media="(min-width:700px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Manrope:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=0.10.19">
-<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.19">   <!-- the theme -->
+<link rel="stylesheet" href="app.css?v=0.10.21">
+<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.21">   <!-- the theme -->
 </head>
 <body class="booting">
 <div class="app">
@@ -55,7 +55,7 @@
       <p class="pr-msg">your memories are ready</p>
       <div class="dv-acts pr-kind" id="prKind" role="radiogroup" aria-label="What to save" hidden><button type="button" data-k="full" role="radio" aria-checked="true">full 4×6</button><button type="button" data-k="strip" role="radio" aria-checked="false">single strip</button></div>
       <button type="button" class="dv-cta" id="prSave"><span>save your print</span></button>
-      <div class="pr-links"><button type="button" class="pr-again" id="prDl" hidden>download</button><span class="pr-dot" id="prDot" hidden>·</span><button type="button" class="pr-again" id="prAgain">make another</button></div>
+      <div class="pr-links"><button type="button" class="pr-again" id="prDl" hidden>download</button><span class="pr-dot" id="prDot" hidden>·</span><button type="button" class="pr-again" id="prSocial">share to socials</button><span class="pr-dot">·</span><button type="button" class="pr-again" id="prAgain">make another</button></div>
     </section>
   <div class="cam" id="cam">
     <img alt="am.vibe silver 35mm camera" decoding="async">
@@ -178,13 +178,21 @@
   <p class="dv-info">your 4 photos and edits will be cleared.</p>
   <div class="dv-btns"><button type="button" class="keep" data-dvclose>keep photos</button><button type="button" class="go" id="dvReshootGo">reshoot</button></div>
 </div></div>
+<div class="dv-sheet" id="prsShare" role="dialog" aria-label="Share to socials"><div class="in"><div class="dv-grab"></div>
+  <div class="dv-row"><span class="t" id="shT">share to socials</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+  <div class="sh-opts" id="shOpts">
+    <button type="button" data-f="post"><i class="sh-frame post"><b></b></i><span class="n" id="shPost">post &amp; message</span><span class="s" id="shPostSub"></span></button>
+    <button type="button" data-f="story"><i class="sh-frame story"><b></b></i><span class="n" id="shStory">story &amp; reel</span><span class="s" id="shStorySub"></span></button>
+  </div>
+  <p class="dv-info" id="shInfo" style="margin-top:10px"></p>
+</div></div>
 <div class="dv-sheet" id="prsAgain" role="dialog" aria-label="Make another"><div class="in"><div class="dv-grab"></div>
   <div class="dv-row"><span class="t">make another?</span></div>
   <p class="dv-info">this roll will be cleared. save or share it first if you want to keep it.</p>
   <div class="dv-btns"><button type="button" class="keep" data-dvclose>cancel</button><button type="button" class="go" id="prAgainGo">make another</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="themes/analog/theme.js?v=0.10.19"></script>   <!-- the theme -->
-<script src="app.js?v=0.10.19"></script>
+<script src="themes/analog/theme.js?v=0.10.21"></script>   <!-- the theme -->
+<script src="app.js?v=0.10.21"></script>
 </body>
 </html>

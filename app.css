@@ -395,3 +395,14 @@ body.nofilm .band{visibility:hidden}
 body::before{content:"";position:fixed;inset:0;z-index:5000;background:#000;pointer-events:none;opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s linear .45s}
 body:not(.booting)::before{opacity:0;visibility:hidden}
 @media (prefers-reduced-motion:reduce){body::before{transition:none}}
+/* share to socials drawer: two frames, the whole print always fits inside */
+.sh-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sh-opts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px 12px;border-radius:12px;border:0;background:#221e19;color:#ece3cf;font:inherit;cursor:pointer;transition:background .15s}
+.sh-opts button:active{background:#0c0a08}
+.sh-opts button:disabled{opacity:.5;cursor:default}
+.sh-opts .n{font-size:13px}
+.sh-opts .s{font-size:10.5px;color:rgba(245,240,228,.6);text-align:center;line-height:1.35}
+.sh-frame{display:flex;align-items:center;justify-content:center;height:72px;margin-bottom:6px;border-radius:4px;background:#5a3a22;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.sh-frame.post{width:57.6px}.sh-frame.story{width:40.5px}
+.sh-frame b{display:block;width:26px;height:39px;background:#efe7da;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.sh-frame.story b{width:24px;height:36px}
