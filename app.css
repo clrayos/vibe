@@ -70,10 +70,8 @@ header{box-shadow:0 0 0 100vmax #000;clip-path:inset(0 -100vmax)}
 .toast{z-index:1000;bottom:auto;top:96px;transform:translate(-50%,-8px);background:rgba(20,17,14,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);color:#ffffff}
 .toast.show{transform:translate(-50%,0)}
 .toast{width:max-content}
-body.booting .app{opacity:0}
 @media (prefers-reduced-motion:reduce){.app{transition:none}.mirror.go{animation:none}.flash.go{animation:none}.roll,.toast{transition:none}}
 html{background:#000}
-body.booting{background:#000}
 .stage,.cam,body .stage{background:transparent!important}
 .stage::before,.stage::after{display:none}
 .pic{height:88%;border-radius:14px}
@@ -392,3 +390,8 @@ body.nofilm .band{visibility:hidden}
 .dv-films button:disabled{opacity:.5;cursor:default}
 #dvPaper.redev{transition:opacity .35s;opacity:.25}
 @media (max-width:420px){.dv-acts{gap:5px;margin:0 8px}.dv-acts button{padding:0 10px}}
+/* opening: one black cover over the whole page (wood, header and content together) that fades away once the pictures are ready,
+   so nothing snaps in. Before this, the wood switched on in one frame and then the content faded in: a visible flash. */
+body::before{content:"";position:fixed;inset:0;z-index:5000;background:#000;pointer-events:none;opacity:1;visibility:visible;transition:opacity .45s ease,visibility 0s linear .45s}
+body:not(.booting)::before{opacity:0;visibility:hidden}
+@media (prefers-reduced-motion:reduce){body::before{transition:none}}

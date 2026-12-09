@@ -1,9 +1,11 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.15";
+const VERSION = "0.10.17";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
+// the theme's words: C("key") or C("key", {n: 2}) fills {n}; a missing key shows the key, so it's easy to spot
+const C = (k, v) => String(T.copy[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v && x in v ? v[x] : m);
 let film = "mono", filmLoaded = true;   // filmLoaded: a roll starts with no film in the camera; tapping a film loads it and turns the camera on
 try { film = localStorage.getItem("amvibe.film") || "mono"; } catch (e) {}
 if (!FILMS.some(f => f.id === film)) film = "mono";
@@ -12,7 +14,7 @@ const $ = id => document.getElementById(id);
 // the theme's scenes go into the app's empty slots before anything else looks for them
 document.querySelectorAll("[data-slot]").forEach(el => { el.innerHTML = T.scenes[el.dataset.slot] || ""; });
 document.querySelectorAll("img[data-pic]").forEach(im => { im.src = T.prints[im.dataset.pic]; });
-$("rollNo").textContent = T.label; $("dvCap").placeholder = T.copy.caption; $("bandLeft").textContent = T.copy.bandIdle;
+$("rollNo").textContent = T.label; $("dvCap").placeholder = C("caption"); $("prSave").firstChild.textContent = C("savePrint"); $("dvFilmInfo").textContent = C("filmHint"); $("bandLeft").textContent = C("bandIdle");
 const vf = $("vf"), ctx = vf.getContext("2d", {willReadFrequently:true});
 const W = vf.width, H = vf.height;
 
@@ -63,21 +65,21 @@ rollsEl.addEventListener("click", e => {
   if (!filmLoaded) {                                   // the first film of a roll: load it, then the camera wakes up
     filmLoaded = true; document.body.classList.remove("nofilm"); setFilm(b.dataset.id); loadSound();
     if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
-    $("idle").innerHTML = `<span class="b">${T.copy.tapToActivate}</span>`; camOn(); return;
+    $("idle").innerHTML = `<span class="b">${C("tapToActivate")}</span>`; camOn(); return;
   }
   setFilm(b.dataset.id);
 });
 function nofilmView(){                               // no film yet: camera off, black viewfinder, films pulsing
   filmLoaded = false; document.body.classList.add("nofilm"); camOff();
   rollsEl.querySelectorAll(".roll").forEach(r => r.setAttribute("aria-pressed", "false")); $("bandFilm").textContent = "";
-  screen.classList.remove("done"); $("idle").innerHTML = `<span class="b">${T.copy.loadFilm}</span>`;
+  screen.classList.remove("done"); $("idle").innerHTML = `<span class="b">${C("loadFilm")}</span>`;
 }
 let nudgeT = 0;
 function nudgeFilm(){                                // shoot (or the viewfinder) tapped before a film is loaded
   rollsEl.classList.remove("wiggle"); void rollsEl.offsetWidth; rollsEl.classList.add("wiggle");
   if (navigator.vibrate) try { navigator.vibrate([10, 40, 10]); } catch (x) {}
-  $("idle").innerHTML = `<span class="b">${T.copy.loadFilmFirst}</span>`;
-  clearTimeout(nudgeT); nudgeT = setTimeout(() => { if (!filmLoaded) $("idle").innerHTML = `<span class="b">${T.copy.loadFilm}</span>`; }, 1800);
+  $("idle").innerHTML = `<span class="b">${C("loadFilmFirst")}</span>`;
+  clearTimeout(nudgeT); nudgeT = setTimeout(() => { if (!filmLoaded) $("idle").innerHTML = `<span class="b">${C("loadFilm")}</span>`; }, 1800);
 }
 
 /* ---------- live camera (same logic as am.go) ---------- */
@@ -110,7 +112,7 @@ function frame(t){
 }
 let noCam = false;                                   // this device has no camera: the viewfinder becomes the way to upload
 async function camOn(){
-  if (screen.classList.contains("done")) { screen.classList.remove("done"); $("idle").innerHTML = `<span class="b">${T.copy.tapToActivate}</span>`; }
+  if (screen.classList.contains("done")) { screen.classList.remove("done"); $("idle").innerHTML = `<span class="b">${C("tapToActivate")}</span>`; }
   if (stream) return true;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camBlocked(); return false; }
   try {
@@ -119,7 +121,7 @@ async function camOn(){
     live = true; screen.classList.add("live"); screen.setAttribute("aria-label", "Viewfinder, live camera");
     // if iOS (or another app, or a screen recording) takes the camera away, reset so one tap brings it back
     const s0 = stream;
-    stream.getVideoTracks().forEach(t => { t.onended = () => { if (stream === s0) { camOff(); $("idle").innerHTML = '<span class="b">camera paused, tap to turn it back on</span>'; } }; });
+    stream.getVideoTracks().forEach(t => { t.onended = () => { if (stream === s0) { camOff(); $("idle").innerHTML = `<span class="b">${C("camPaused")}</span>`; } }; });
     if (!raf) raf = requestAnimationFrame(frame);
     return true;
   } catch (e) {
@@ -127,7 +129,7 @@ async function camOn(){
     const n = e && e.name;
     if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError") {
       noCam = true; document.body.classList.add("nocam"); $("shutter").setAttribute("aria-label", "Upload 4 photos");
-      $("idle").innerHTML = `<span class="a">no camera found</span><span class="b">tap to upload 4 photos</span>`;
+      $("idle").innerHTML = `<span class="a">${C("noCamera")}</span><span class="b">${C("tapToUpload")}</span>`;
     } else camBlocked();
     return false;
   }
@@ -156,7 +158,7 @@ function camBlocked(){
   else st = ["Click the <b>camera</b> or <b>&#128274;</b> icon in the address bar", "Choose <b>Allow</b> for the camera", "Then click try again"];
   $("cbSteps").innerHTML = st.map((t, i) => `<li>${i + 1}&nbsp; ${t}</li>`).join("");
   $("cb").hidden = false; tally("err-cam-blocked");
-  $("idle").innerHTML = '<span class="b">camera is off, tap to try again</span>';
+  $("idle").innerHTML = `<span class="b">${C("camOffRetry")}</span>`;
 }
 $("cbTry").onclick = async () => { $("cb").hidden = true; await camOn(); };
 $("cbUp").onclick = () => { $("cb").hidden = true; $("upIn").click(); };
@@ -170,7 +172,7 @@ document.querySelectorAll("#flipBtn button").forEach(b => b.addEventListener("cl
 $("upBtn").addEventListener("click", e => e.stopPropagation());
 /* a finished roll is waiting in 02 customize: a new roll would clear it, so ask first (the same "make another?" as 03 develop) */
 function rollWaiting(){ if (!DV) return; screen.classList.add("done");
-  $("idle").innerHTML = `<span class="a">${T.copy.rollWaiting}</span><span class="b">${noCam ? T.copy.newRollUpload : T.copy.newRollShoot}</span>`; }
+  $("idle").innerHTML = `<span class="a">${C("rollWaiting")}</span><span class="b">${noCam ? C("newRollUpload") : C("newRollShoot")}</span>`; }
 function askNew(){ if (!DV || busy) return false; dvCloseAll(); $("prsAgain").classList.add("open"); dvMode = "again"; return true; }
 $("upIn").addEventListener("click", e => { if (e.isTrusted && DV) { e.preventDefault(); askNew(); } });
 const openCam = () => { if (!filmLoaded) { nudgeFilm(); return; } if (DV) { askNew(); return; } if (noCam) { if (!busy) $("upIn").click(); return; } if (!busy && !live) camOn(); };
@@ -302,7 +304,7 @@ async function roll(){
   await wait(2000);                                    // a moment to see the last photo
   camOff(); loadSource(sample); screen.classList.add("done");   // then the viewfinder goes black and the message comes on
   // the message sits in the middle of the viewfinder, over the frozen last photo (no pop-up)
-  $("idle").innerHTML = `<span class="a">${T.copy.rollFull}</span><span class="b">${T.copy.makeItYours}</span>`;
+  $("idle").innerHTML = `<span class="a">${C("rollFull")}</span><span class="b">${C("makeItYours")}</span>`;
   tally("rolls"); tally("film-" + film);
   await wait(2600);                                    // then the roll goes to the light table
   lock(false);
@@ -327,10 +329,10 @@ $("upIn").addEventListener("change", async e => {
   shots = SHOTS.length; setFrames(shots); upPart = shots > 0 && shots < 4;
   if (SHOTS[0]) {                     // the viewfinder stays black (camera off), with the message on it
     camOff(); screen.classList.add("done");
-    $("idle").innerHTML = shots === 4 ? `<span class="a">${T.copy.rollFull}</span><span class="b">${T.copy.makeItYours}</span>`
-                                      : `<span class="b">${shots} of 4 loaded, upload ${4 - shots} more</span>`;
+    $("idle").innerHTML = shots === 4 ? `<span class="a">${C("rollFull")}</span><span class="b">${C("makeItYours")}</span>`
+                                      : `<span class="b">${C("uploadMore", {n: shots, left: 4 - shots})}</span>`;
   }
-  if (picked > room) toast(keep.length ? `you picked ${picked}, only ${room} more ${room === 1 ? "fits" : "fit"}` : `you picked ${picked}, so the first 4 are used`);
+  if (picked > room) toast(C(!keep.length ? "pickedTooMany" : room === 1 ? "pickedOnlyFitsOne" : "pickedOnlyFits", {picked, left: room}));
   if (shots === 4) { upPart = false; await wait(2600); lock(false); START_DEVELOP([0, 0, 0, 0]); return; }   // locked until it reaches customize
   lock(false);
 });
@@ -339,15 +341,15 @@ $("upIn").addEventListener("change", async e => {
 document.querySelector("nav").addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b || b.dataset.tab === "booth") return;
-  if (b.dataset.tab === "develop") { if (!NAV_DEVELOP()) toast("shoot your roll first"); return; }
-  if (b.dataset.tab === "print" && !NAV_PRINT()) toast("shoot your roll first");
+  if (b.dataset.tab === "develop") { if (!NAV_DEVELOP()) toast(C("shootFirst")); return; }
+  if (b.dataset.tab === "print" && !NAV_PRINT()) toast(C("shootFirst"));
 });
 
 function setFrames(k){
-  $("bandLeft").textContent = k ? `frame ${k}/4` : T.copy.bandIdle;
+  $("bandLeft").textContent = k ? `frame ${k}/4` : C("bandIdle");
 }
 $("ver").innerHTML = `v${VERSION} &nbsp;·&nbsp; <a class="pv" href="privacy.html">privacy</a> &nbsp;·&nbsp; <span class="cr">© 2026 · All rights reserved</span>`;
-try { const last = localStorage.getItem("amvibe_ver"); if (last && last !== VERSION) setTimeout(() => toast(`updated to v${VERSION}`), 1200); localStorage.setItem("amvibe_ver", VERSION); } catch (e) {}
+try { const last = localStorage.getItem("amvibe_ver"); if (last && last !== VERSION) setTimeout(() => toast(C("updated", {v: VERSION})), 1200); localStorage.setItem("amvibe_ver", VERSION); } catch (e) {}
 /* ---------- Boba, Bento and Bao live in the bottom lane (global footer, every theme; same code as am.go) ----------
    Sprite strips (10 frames each, facing right): 0 sit, 1 idle, 2 blink, 3-5 walk, 6-9 run.
    Mostly one boy at a time (taking turns): a stroll (often stopping to sit and blink) or a run; sometimes a chase, the whole crew, or two passing by. */
@@ -512,7 +514,8 @@ function warmCameras(){
   files.reduce((p, f) => p.then(() => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = f; })), Promise.resolve());
 }
 const ready = BOOT_IMAGES.map(src => { const i = new Image(); i.src = src; return i.decode ? i.decode().catch(() => {}) : new Promise(r => { i.onload = i.onerror = r; }); });
-Promise.race([Promise.all(ready), wait(4000)]).then(() => { document.body.classList.remove("booting"); warmCameras(); });
+if (document.fonts && document.fonts.ready) ready.push(document.fonts.ready.catch(() => {}));   // the typewriter font too, so words don't change shape after the fade
+Promise.race([Promise.all(ready), wait(4000)]).then(() => requestAnimationFrame(() => { document.body.classList.remove("booting"); warmCameras(); }));
 
 /* =====================================================================
    LOGISTICS, ported from am.go (same services, am.vibe's own counters)
@@ -709,7 +712,7 @@ let picked = false;          // choose your print opens with nothing picked, so 
 function showLayout(){
   document.querySelectorAll(".pcard").forEach(b => b.setAttribute("aria-checked", String(picked && b.dataset.layout === layout)));
   const lb = $("loadCam"); lb.disabled = !picked; lb.classList.toggle("wait", !picked);
-  lb.firstChild.textContent = picked ? "start with " + LAYOUTS[layout] : "pick your print";
+  lb.firstChild.textContent = picked ? C("startWith", {print: LAYOUTS[layout]}) : C("pickPrint");
   setGuide(shots + 1 > 4 ? 1 : shots + 1);
 }
 function fitPick(){           // the pick screen starts under the tabs and never scrolls
@@ -729,7 +732,9 @@ function growOnDesktop(el, contentW, top){
   el.style.zoom = ""; if (innerWidth < 700) return;
   const availH = document.querySelector(".foot").getBoundingClientRect().top - top - 28, availW = document.querySelector(".app").clientWidth - 32;
   const z = Math.min(1.7, availH / el.offsetHeight, availW / contentW);
-  if (z > 1.02) el.style.zoom = z.toFixed(3);
+  if (z <= 1.02) return;
+  let k = z; el.style.zoom = k.toFixed(3);
+  while (k > 1.02 && document.documentElement.scrollHeight > innerHeight + 1) { k -= .03; el.style.zoom = k.toFixed(3); }   // never more than the screen
 }
 /* share any spare room between the tabs and the footer equally, above and below a page's content */
 function evenOut(sec, last, base){
@@ -756,7 +761,7 @@ function cssPics(sel){        // the pictures a part's styles draw (backgrounds,
 }
 let pwT = 0;
 async function pageIn(imgs){ const t = ++pwT; document.body.classList.add("pwait"); await whenLoaded(imgs); if (t === pwT) document.body.classList.remove("pwait"); }
-function openPick(){ if (busy) return; camOff(); navTo(null); picked = false; showLayout(); document.body.classList.remove("welcome"); document.body.classList.add("picking"); fitPick(); scrollTo(0, 0); }
+function openPick(){ if (busy) return; camOff(); navTo(null); picked = false; showLayout(); document.body.classList.remove("welcome"); document.body.classList.add("picking"); fitPick(); scrollTo(0, 0); requestAnimationFrame(() => requestAnimationFrame(fitPick)); }
 function closePick(){ navTo("booth"); useCam(camFor(layout)); CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; document.body.classList.add("pwait"); document.body.classList.remove("picking"); fitAll();
   pageIn([$("cam").querySelector("img"), ...$("rolls").querySelectorAll("img"), ...cssPics(".plate,.pl-dial,.pl-socket,.plate .cap,.pl-lever")]).then(() => {
   }); nofilmView(); }
@@ -791,7 +796,7 @@ $("rewind").addEventListener("click", e => {
 });
 const fit = (a, r) => { let w = r.w, h = r.w / a; if (h > r.h) { h = r.h; w = r.h * a; } return {x: r.x + (r.w - w) / 2, y: r.y + (r.h - h) / 2, w, h}; };
 const p2 = n => String(n).padStart(2, "0");
-const CAP0 = T.copy.caption, MAXSTK = 10;
+const CAP0 = C("caption"), MAXSTK = 10;
 const STK = T.stickers, stkSrc = STK.path;
 STK.all = [].concat(...STK.allOrder.map(c => STK[c]));
 
@@ -944,7 +949,7 @@ async function dvOpen(fresh){
   if (fresh && !rm) setTimeout(() => scene.classList.add("lit"), 200);   // the light table flickers on straight away, while the photos develop
   const t0 = Date.now();
   try { if (!DVIMG.length) await developShots(); dvBuild(); }
-  catch (e) { dvT.forEach(clearTimeout); dvClear(); RESET_ROLL(); dvLeave(); toast("those photos couldn't be developed, please shoot again"); return; }
+  catch (e) { dvT.forEach(clearTimeout); dvClear(); RESET_ROLL(); dvLeave(); toast(C("developFailed")); return; }
   await whenLoaded([...paper.querySelectorAll("img")]);   // the photos and stickers are ready, so the strip appears whole
   const on = () => { scene.classList.remove("off"); drawChromePreview(); };   // then the print fades in on the lit table
   $("dvHint").classList.toggle("gone", !!DV.touched);
@@ -987,7 +992,7 @@ function dvCloseAll(){ document.querySelectorAll(".dv-sheet").forEach(s => s.cla
 function dvHintOff(){ $("dvHint").classList.add("gone"); if (DV && !DV.touched) { DV.touched = true; dvSave(); } }
 function dvSheet(id, btn, m){ if (m !== "reshoot") dvHintOff(); if (dvMode === m) { dvCloseAll(); return; } dvCloseAll(); $(id).classList.add("open"); if (btn) btn.classList.add("on"); dvMode = m; }
 document.querySelectorAll("[data-dvclose]").forEach(b => b.addEventListener("click", dvCloseAll));
-function pick(i){ dvHintOff(); paper.classList.remove("hint"); dvSel = i; $("dvZoom").value = DV.adj[i].z; $("dvAdjMsg").textContent = "photo " + (i + 1) + (DV.layout === "strip" ? " (both strips)" : "") + " · drag to move · pinch or slide to zoom"; dvApply(); }
+function pick(i){ dvHintOff(); paper.classList.remove("hint"); dvSel = i; $("dvZoom").value = DV.adj[i].z; $("dvAdjMsg").textContent = C("adjustPhoto", {n: i + 1, both: DV.layout === "strip" ? C("bothStrips") : ""}); dvApply(); }
 $("dvAdjust").addEventListener("click", e => { dvSheet("dvsAdjust", e.currentTarget, "adjust"); if (dvMode) pick(0); });
 $("dvZoom").addEventListener("input", e => { if (dvSel < 0) return; DV.adj[dvSel].z = +e.target.value; dvApply(); dvSave(); });
 $("dvReset").addEventListener("click", () => { if (dvSel < 0) return; DV.adj[dvSel] = {cx: .5, cy: .5, z: 1}; $("dvZoom").value = 1; dvApply(); dvSave(); });
@@ -998,17 +1003,17 @@ function dvCanShow(){ if (!DV || !T.devCanister) return; const u = T.devCanister
 function dvFilmsShow(busyNow){
   $("dvFilms").innerHTML = FILMS.map(f => `<button type="button" data-id="${f.id}" aria-pressed="${f.id === DV.film}"${busyNow ? " disabled" : ""}><img src="${f.img}" alt=""><span>${f.name}:${f.iso}</span></button>`).join("");
 }
-$("dvFilmBtn").addEventListener("click", e => { dvSheet("dvsFilm", e.currentTarget, "film"); if (dvMode === "film") dvFilmsShow(false); });
+$("dvFilmBtn").addEventListener("click", e => { dvSheet("dvsFilm", e.currentTarget, "film"); if (dvMode === "film") { dvFilmsShow(false); $("dvFilmInfo").textContent = C("filmHint"); } });
 $("dvFilms").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b || !DV || !dvReady || b.dataset.id === DV.film) return;
   const id = b.dataset.id, f = FILMS.find(x => x.id === id); beep();
-  DV.film = id; dvFilmsShow(true); dvLock(true); paper.classList.add("redev"); $("dvFilmInfo").textContent = "developing in " + f.name + ":" + f.iso + "…";
+  DV.film = id; dvFilmsShow(true); dvLock(true); paper.classList.add("redev"); $("dvFilmInfo").textContent = C("filmDeveloping", {film: f.name + ":" + f.iso});
   try { localStorage.setItem("amvibe.film", id); } catch (x) {}       // the camera starts the next roll on this film too
   film = id; rollsEl.querySelectorAll(".roll").forEach(r => r.setAttribute("aria-pressed", r.dataset.id === id)); $("bandFilm").textContent = `${f.name}:${f.iso}`;
   await wait(350);
-  try { await developShots(); dvBuild(); await whenLoaded([...paper.querySelectorAll("img")]); } catch (x) { toast("that film couldn't be developed, try again"); }
+  try { await developShots(); dvBuild(); await whenLoaded([...paper.querySelectorAll("img")]); } catch (x) { toast(C("filmFailed")); }
   dvCanShow(); dvSave(); paper.classList.remove("redev"); dvLock(false); dvFilmsShow(false);
-  $("dvFilmInfo").textContent = "developed in " + f.name + ":" + f.iso;
+  $("dvFilmInfo").textContent = C("filmDeveloped", {film: f.name + ":" + f.iso});
 });
 $("dvCap").addEventListener("input", e => { DV.caption = e.target.value.trim(); drawChromePreview(); dvSave(); });
 $("dvReshoot").addEventListener("click", () => dvSheet("dvsReshoot", null, "reshoot"));
@@ -1021,11 +1026,11 @@ function showCat(c){ $("dvTabs").querySelectorAll("button").forEach(b => b.class
 function markThumbs(){ if (!DV) return; const n = {}; DV.stickers.forEach(s => n[s.name] = (n[s.name] || 0) + 1);
   $("dvGrid").querySelectorAll("button").forEach(b => { const k = n[b.dataset.n] || 0; b.classList.toggle("on", k > 0); let t = b.querySelector(".n");
     if (k > 1) { if (!t) { t = document.createElement("span"); t.className = "n"; b.appendChild(t); } t.textContent = "×" + k; } else if (t) t.remove(); });
-  $("dvStkInfo").textContent = DV.stickers.length ? `${DV.stickers.length} of ${MAXSTK} stickers · drag to move · red dot to resize & turn` : `tap to add · up to ${MAXSTK} stickers`; }
+  $("dvStkInfo").textContent = DV.stickers.length ? C("stickersCount", {n: DV.stickers.length, max: MAXSTK}) : C("stickersHint", {max: MAXSTK}); }
 $("dvTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) showCat(b.dataset.c); });
 $("dvStick").addEventListener("click", e => { dvSheet("dvsStick", e.currentTarget, "stick"); if (!$("dvGrid").children.length) showCat("all"); else markThumbs(); });
 $("dvGrid").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-  if (DV.stickers.length >= MAXSTK) { toast(`${MAXSTK} stickers max, remove one to add another`); return; }
+  if (DV.stickers.length >= MAXSTK) { toast(C("stickersMax", {max: MAXSTK})); return; }
   const s = {id: ++dvSid, name: b.dataset.n, x: 50 + Math.random() * 16 - 8, y: 42 + Math.random() * 16 - 8, s: 1, r: Math.random() * 20 - 10};
   DV.stickers.push(s); drawSticker(s); selSticker(s.id); markThumbs(); dvSave(); });
 function drawSticker(s){
@@ -1129,7 +1134,7 @@ async function prOpen(fresh){
   const d = new Date(DV.date); $("prDate").textContent = `${String(d.getFullYear()).slice(2)} ${MON[d.getMonth()]} ${p2(d.getDate())}`;
   prScene.classList.remove("run"); prScene.classList.add("off");
   await pageIn([...prEl.querySelectorAll("img[data-src]"), ...cssPics("#prSave")]);
-  try { if (!DVIMG.length) await developShots(); await prRefresh(); } catch (e) { toast("couldn't make your print, please try again"); }
+  try { if (!DVIMG.length) await developShots(); await prRefresh(); } catch (e) { toast(C("printFailed")); }
   if (!document.body.classList.contains("printing")) return true;      // left while it was being made
   prScene.classList.remove("off"); void prScene.offsetWidth;
   if (fresh && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -1165,22 +1170,22 @@ async function prGive(download){
   const name = prName(), file = new File([prBlob], name, {type: "image/jpeg"});
   tally(download ? "downloads" : "saves"); tally("prints"); tally("print-" + DV.layout + (prSingle() ? "-single" : ""));
   const canShare = !DESK && !!(navigator.canShare && navigator.canShare({files: [file]}));
-  let done = "";
+  let done = "", kind = "";
   if (!download && canShare) {                       // phones: the share sheet (Instagram, Messages, Save Image, Print…)
-    try { await navigator.share({files: [file]}); done = "all done, enjoy your print"; }   // the sheet doesn't say which one they picked
+    try { await navigator.share({files: [file]}); done = C("sharedToast"); kind = "done"; }   // the sheet doesn't say which one they picked
     catch (e) {}                                     // closed without choosing: no message
   } else {
     const a = document.createElement("a"); a.href = URL.createObjectURL(prBlob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000); done = "saved, it's in your downloads";
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); done = C("savedToast"); kind = "saved";
   }
   if (!done) return;
-  toast(done); prDone(done.startsWith("saved") ? "saved \u2713" : "done \u2713");
-  if (DV.layout !== "strip") setTimeout(() => toast("tip: print 2 copies so everyone gets one"), 3000);
+  toast(done); prDone(kind === "saved" ? C("savedBtn") : C("doneBtn"));
+  if (DV.layout !== "strip") setTimeout(() => toast(C("printTip")), 3000);
 }
 let prDoneT = 0;
 function prDone(label){                              // the tape button confirms for a moment
   const sp = $("prSave").firstChild; clearTimeout(prDoneT); sp.textContent = label;
-  prDoneT = setTimeout(() => { sp.textContent = "save your print"; }, 2600);
+  prDoneT = setTimeout(() => { sp.textContent = C("savePrint"); }, 2600);
 }
 $("prDl").hidden = $("prDot").hidden = !ANDROID;   // Android's share menu may not offer a plain save
 $("prDl").addEventListener("click", () => prGive(true));
@@ -1191,7 +1196,7 @@ $("prAgainGo").addEventListener("click", () => {
   RESET_ROLL(); prLeave(); openPick(); tally("make-another");
 });
 
-function RESET_ROLL(){ upPart = false; switchCam(camFor(layout)); loadSource(sample); SHOTS.length = 0; SHOTP.length = 0; shots = 0; setFrames(0); screen.classList.remove("done"); $("idle").innerHTML = `<span class="b">${T.copy.tapToActivate}</span>`; setGuide(1); }
+function RESET_ROLL(){ upPart = false; switchCam(camFor(layout)); loadSource(sample); SHOTS.length = 0; SHOTP.length = 0; shots = 0; setFrames(0); screen.classList.remove("done"); $("idle").innerHTML = `<span class="b">${C("tapToActivate")}</span>`; setGuide(1); }
 
 
 }

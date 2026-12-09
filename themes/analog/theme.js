@@ -172,7 +172,23 @@ return {
     caption: "imperfectly preserved",
     loadFilm: "load your film", loadFilmFirst: "load your film first", bandIdle: "film:",
     tapToActivate: "tap to activate camera", rollFull: "your roll is full.", makeItYours: "let\u2019s make it yours",
-    rollWaiting: "your roll is in 02 customize", newRollShoot: "tap shoot to start a new one", newRollUpload: "tap upload to start a new one"
+    rollWaiting: "your roll is in 02 customize", newRollShoot: "tap shoot to start a new one", newRollUpload: "tap upload to start a new one",
+    // {words} in braces are filled in by the app
+    camPaused: "camera paused, tap to turn it back on", camOffRetry: "camera is off, tap to try again",
+    noCamera: "no camera found", tapToUpload: "tap to upload 4 photos",
+    uploadMore: "{n} of 4 loaded, upload {left} more",
+    pickedTooMany: "you picked {picked}, so the first 4 are used", pickedOnlyFits: "you picked {picked}, only {left} more fit",
+    pickedOnlyFitsOne: "you picked {picked}, only 1 more fits",
+    shootFirst: "shoot your roll first", updated: "updated to v{v}",
+    pickPrint: "pick your print", startWith: "start with {print}",
+    adjustPhoto: "photo {n}{both} · drag to move · pinch or slide to zoom", bothStrips: " (both strips)",
+    filmHint: "tap a film to redevelop your 4 photos", filmDeveloping: "developing in {film}…", filmDeveloped: "developed in {film}",
+    filmFailed: "that film couldn’t be developed, try again", developFailed: "those photos couldn’t be developed, please shoot again",
+    stickersMax: "{max} stickers max, remove one to add another",
+    stickersCount: "{n} of {max} stickers · drag to move · red dot to resize & turn", stickersHint: "tap to add · up to {max} stickers",
+    printFailed: "couldn’t make your print, please try again",
+    savePrint: "save your print", savedToast: "saved, it’s in your downloads", sharedToast: "all done, enjoy your print",
+    savedBtn: "saved ✓", doneBtn: "done ✓", printTip: "tip: print 2 copies so everyone gets one"
   },
   // shown before the first screen appears (so it all appears together), and fetched quietly afterwards
   bootPictures: n => [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color",
