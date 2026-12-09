@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <title>am.vibe booth preview</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png?v=1aa8e7bd">
@@ -22,7 +23,7 @@ PICTURE the am.vibe.analog camera, its screen showing the live film look
 COLOUR  aged cream paper, forest green ink, red shutter, black leatherette
 TYPE    Courier Prime throughout; LAYOUT one phone screen, no scrolling
 */
-:root{color-scheme:light;--type:"Courier Prime","Courier New",monospace;--sans:Manrope,"Helvetica Neue",Arial,sans-serif;--cream:#ece3cf;--black:#111111;--paper:#EFE7D6;--ink:#222;--green:#354C3D;--rust:#91483C;--line:#C9BEA6;--muted:#6f6556}
+:root{color-scheme:dark;--type:"Courier Prime","Courier New",monospace;--sans:Manrope,"Helvetica Neue",Arial,sans-serif;--cream:#ece3cf;--black:#111111;--paper:#EFE7D6;--ink:#222;--green:#354C3D;--rust:#91483C;--line:#C9BEA6;--muted:#6f6556}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 html{overflow-x:clip}
@@ -786,7 +787,7 @@ body,body[data-bg]{min-height:100vh;min-height:100lvh}
 
 <script>
 {
-const VERSION = "0.6.10";
+const VERSION = "0.6.12";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -1796,10 +1797,11 @@ function dvFit(){
   if (!document.body.classList.contains("developing")) return;
   const sc = scene; sc.style.width = "";
   const cta = $("dvPrint"), need = cta.getBoundingClientRect().bottom + scrollY + 10 - innerHeight;
-  if (need > 0) { const w = sc.offsetWidth, h = sc.offsetHeight, nh = Math.max(h * .62, h - need); sc.style.width = Math.round(w * nh / h) + "px"; }
+  if (need > 0 && innerWidth >= 700) { const w = sc.offsetWidth, h = sc.offsetHeight, nh = Math.max(h * .62, h - need); sc.style.width = Math.round(w * nh / h) + "px"; }
   drawChromePreview();
 }
-addEventListener("resize", dvFit);
+let rzW3 = innerWidth;   // phones: the light table always uses the full width; Safari's bars sliding never resize it
+addEventListener("resize", () => { if (innerWidth < 700 && innerWidth === rzW3) return; rzW3 = innerWidth; dvFit(); });
 function dvLeave(){ dvCloseAll(); document.body.classList.remove("developing"); navTo("booth"); fitAll(); }
 function dvLock(on){ dvReady = !on; dvEl.querySelectorAll(".dv-acts button,#dvPrint").forEach(b => b.disabled = on); }
 
