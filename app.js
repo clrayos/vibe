@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.11";
+const VERSION = "0.10.12";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -533,7 +533,7 @@ $("sndBtn").addEventListener("click", e => {
   showSnd(); if (!muted) beep();
 });
 
-/* ---------- guestbook: the BETA ticker opens a receipt; Web3Forms emails it to archivedmoments.pr ----------
+/* ---------- guestbook: the BETA ticker opens a receipt; Web3Forms emails it to archivedmoments.syd ----------
    RECEIPT No. = how many notes have been sent (its own counter), counted after the email has gone out. */
 (() => {
   const KEY = "6c9bd6b6-a205-4916-b225-798eb5d2f4a0", GB = `https://abacus.jasoncameron.dev/%s/${COUNTER_NS}/guestbook-live`;
@@ -948,7 +948,7 @@ async function dvOpen(fresh){
 }
 /* computers and tablets: the biggest scene that still fits the screen, with its words and buttons growing with it (up to 1.5x) */
 function fitBig(sc, bits, over){
-  const most = Math.min(sc.parentElement.clientWidth, 720), set = w => { sc.style.width = w + "px"; bits.forEach(b => b.style.zoom = Math.min(1.5, Math.max(1, w / 440)).toFixed(3)); };
+  const most = Math.min(document.querySelector(".app").clientWidth - 32, 720), set = w => { sc.style.width = w + "px"; bits.forEach(b => b.style.zoom = Math.min(1.5, Math.max(1, w / 440)).toFixed(3)); };
   let lo = Math.min(most, 140), hi = most;
   set(hi); if (over() <= 0) return;
   for (let k = 0; k < 12 && hi - lo > 4; k++) { const mid = Math.round((lo + hi) / 2); set(mid); if (over() <= 0) lo = mid; else hi = mid; }
