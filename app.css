@@ -384,3 +384,5 @@ body.nocam .uplink{visibility:hidden}
 .screen:not(.live) .camsw{visibility:hidden}
 /* computers and tablets: the customize and develop scenes can grow to fill the screen (they shrink back to fit its height) */
 @media (min-width:700px){.dv,.pr{max-width:720px}.wel-in{max-width:440px;margin:0 auto}}
+/* before film is loaded the viewfinder already says "load your film", so the band under it stays empty */
+body.nofilm .band{visibility:hidden}

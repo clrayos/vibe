@@ -168,7 +168,7 @@ return {
   print: {paper: "#0b0a09", film: "#171310", holes: "rgba(236,228,210,.88)", brand: "#fff", caption: "#e8e2d6", date: "#ff9a3c", dateGlow: "rgba(255,140,40,.75)"},
   copy: {
     caption: "imperfectly preserved",
-    loadFilm: "load your film", loadFilmFirst: "load your film first", bandIdle: "load your film:",
+    loadFilm: "load your film", loadFilmFirst: "load your film first", bandIdle: "film:",
     tapToActivate: "tap to activate camera", rollFull: "your roll is full.", makeItYours: "let\u2019s make it yours"
   },
   // shown before the first screen appears (so it all appears together), and fetched quietly afterwards

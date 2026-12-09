@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.6";
+const VERSION = "0.10.8";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -258,7 +258,7 @@ function lock(on){
   busy = on; document.body.classList.toggle("busy", on);
   if (on) $("shutter").setAttribute("aria-disabled", "true"); else $("shutter").removeAttribute("aria-disabled");
 }
-async function roll(){
+async function roll(){ upPart = false;
   if (busy) return;
   audio();                                           // unlock sound inside the tap
   if (!filmLoaded) { press(); nudgeFilm(); return; }
@@ -304,27 +304,28 @@ async function roll(){
 $("shutter").addEventListener("click", roll);
 
 /* ---------- upload 4 photos instead ---------- */
+let upPart = false;           // true while an upload has left the roll short of 4
 $("upIn").addEventListener("change", async e => {
   audio();
   if (!filmLoaded && e.target.files && e.target.files.length) { filmLoaded = true; document.body.classList.remove("nofilm"); setFilm(film); }   // uploads use the last film
-  const picked = e.target.files.length, files = [...e.target.files].slice(0, 4); e.target.value = "";   // the picker can't stop at 4, so only the first 4 are used
+  const keep = upPart ? SHOTS.slice(0, 4) : [];   // after a short upload, the next one adds to it
+  const room = 4 - keep.length, picked = e.target.files.length, files = [...e.target.files].slice(0, room); e.target.value = "";   // the picker can't stop at 4, so only what fits is used
   if (!files.length) return;
   lock(true);
-  SHOTS.length = 0; SHOTP.length = 0; dvClear();
+  SHOTS.length = 0; SHOTP.length = 0; dvClear(); SHOTS.push(...keep);
   for (const f of files){
     const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.onerror = () => r(null); fr.readAsDataURL(f); });
     if (url) SHOTS.push(url);
   }
-  shots = SHOTS.length; setFrames(shots);
+  shots = SHOTS.length; setFrames(shots); upPart = shots > 0 && shots < 4;
   if (SHOTS[0]) {                     // the viewfinder stays black (camera off), with the message on it
     camOff(); screen.classList.add("done");
     $("idle").innerHTML = shots === 4 ? `<span class="a">${T.copy.rollFull}</span><span class="b">${T.copy.makeItYours}</span>`
-                                      : `<span class="b">${shots} of 4 loaded, upload 4 for a full roll</span>`;
+                                      : `<span class="b">${shots} of 4 loaded, upload ${4 - shots} more</span>`;
   }
-  if (picked > 4) toast(`you picked ${picked}, so the first 4 are used`);
-  if (shots === 4) { await wait(2600); lock(false); START_DEVELOP([0, 0, 0, 0]); return; }   // locked until it reaches customize
+  if (picked > room) toast(keep.length ? `you picked ${picked}, only ${room} more ${room === 1 ? "fits" : "fit"}` : `you picked ${picked}, so the first 4 are used`);
+  if (shots === 4) { upPart = false; await wait(2600); lock(false); START_DEVELOP([0, 0, 0, 0]); return; }   // locked until it reaches customize
   lock(false);
-  toast(`${shots} photo${shots === 1 ? "" : "s"} loaded, pick 4 for a full roll`);
 });
 
 /* ---------- tabs ---------- */
@@ -1163,7 +1164,7 @@ $("prAgainGo").addEventListener("click", () => {
   RESET_ROLL(); prLeave(); openPick(); tally("make-another");
 });
 
-function RESET_ROLL(){ switchCam(camFor(layout)); loadSource(sample); SHOTS.length = 0; SHOTP.length = 0; shots = 0; setFrames(0); screen.classList.remove("done"); $("idle").innerHTML = `<span class="b">${T.copy.tapToActivate}</span>`; setGuide(1); }
+function RESET_ROLL(){ upPart = false; switchCam(camFor(layout)); loadSource(sample); SHOTS.length = 0; SHOTP.length = 0; shots = 0; setFrames(0); screen.classList.remove("done"); $("idle").innerHTML = `<span class="b">${T.copy.tapToActivate}</span>`; setGuide(1); }
 
 
 }
