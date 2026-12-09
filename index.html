@@ -604,6 +604,11 @@ body.developing .stage{height:auto!important;min-height:0!important;aspect-ratio
 .guide{transform:none!important;left:0;top:0;border:0!important;box-shadow:0 0 0 999px rgba(0,0,0,.42)!important;transition:none!important}
 .guide.sides{border-left:1.5px dotted rgba(170,170,170,.42)!important;border-right:1.5px dotted rgba(170,170,170,.42)!important}
 .guide.ends{border-top:1.5px dotted rgba(170,170,170,.42)!important;border-bottom:1.5px dotted rgba(170,170,170,.42)!important}   /* hero big photo: it crops top and bottom instead */
+/* steady background while scrolling: the page grows with its content (no black band under it), and the walnut is sized to
+   the largest screen height, so Safari's bars sliding in and out never resize it (that was the flash) */
+html,body{height:auto!important}
+body,body[data-bg]{min-height:100vh;min-height:100lvh}
+.app{min-height:100vh;min-height:100svh}
 </style>
 </head>
 <body data-bg="black" class="booting">
@@ -779,7 +784,7 @@ body.developing .stage{height:auto!important;min-height:0!important;aspect-ratio
 
 <script>
 {
-const VERSION = "0.6.7";
+const VERSION = "0.6.8";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
