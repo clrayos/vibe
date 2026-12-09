@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.21";
+const VERSION = "0.10.22";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -173,9 +173,16 @@ $("upBtn").addEventListener("click", e => e.stopPropagation());
 /* a finished roll is waiting in 02 customize: a new roll would clear it, so ask first (the same "make another?" as 03 develop) */
 function rollWaiting(){ if (!DV) return; screen.classList.add("done");
   $("idle").innerHTML = `<span class="a">${C("rollWaiting")}</span><span class="b">${noCam ? C("newRollUpload") : C("newRollShoot")}</span>`; }
-function askNew(){ if (!DV || busy) return false; dvCloseAll(); $("prsAgain").classList.add("open"); dvMode = "again"; return true; }
-$("upIn").addEventListener("click", e => { if (e.isTrusted && DV) { e.preventDefault(); askNew(); } });
-const openCam = () => { if (!filmLoaded) { nudgeFilm(); return; } if (DV) { askNew(); return; } if (noCam) { if (!busy) $("upIn").click(); return; } if (!busy && !live) camOn(); };
+let newNext = "";                                    // what they tapped: "upload" or "shoot", carried on once they say yes
+function askNew(next){ if (!DV || busy) return false;
+  if (DV.kept) { dvClear(); RESET_ROLL(); return false; }   // already saved or shared: nothing to lose, so go straight ahead
+  newNext = next; dvCloseAll(); $("bsNew").classList.add("open"); dvMode = "new"; return true; }
+$("bsNewGo").addEventListener("click", () => {        // clear the waiting roll, then do what they tapped (inside this tap, so the photo picker may open)
+  const next = newNext; newNext = ""; dvCloseAll(); dvClear(); RESET_ROLL(); tally("new-roll-from-booth");
+  if (next === "upload" || (next === "shoot" && noCam)) $("upIn").click(); else if (next === "shoot") roll();
+});
+$("upIn").addEventListener("click", e => { if (e.isTrusted && DV && askNew("upload")) e.preventDefault(); });
+const openCam = () => { if (!filmLoaded) { nudgeFilm(); return; } if (DV && askNew(noCam ? "upload" : "shoot")) return; if (noCam) { if (!busy) $("upIn").click(); return; } if (!busy && !live) camOn(); };
 screen.addEventListener("click", openCam);
 screen.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCam(); } });
 document.addEventListener("visibilitychange", () => {
@@ -270,7 +277,7 @@ async function roll(){
   audio();                                           // unlock sound inside the tap
   if (!filmLoaded) { press(); nudgeFilm(); return; }
   press();
-  if (DV) { askNew(); return; }
+  if (DV && askNew("shoot")) return;
   if (!(await camOn())) { if (noCam) $("upIn").click(); return; }   // no camera: shoot opens the photo picker instead
   upPart = false;                                     // shooting starts a fresh roll
   if (shots >= 4) { RESET_ROLL(); dvClear(); }
@@ -812,7 +819,8 @@ const DB = (() => { let p = null; const open = () => p || (p = new Promise((res,
   return {get: k => tx("readonly", s => s.get(k)).catch(() => null), set: (k, v) => tx("readwrite", s => s.put(v, k)).catch(() => {}), del: k => tx("readwrite", s => s.delete(k)).catch(() => {})};
 })();
 let saveT = 0;
-const dvSave = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (DV) DB.set("roll", Object.assign({t: Date.now()}, DV)); }, 400); };
+const dvSave = () => { if (DV) DV.kept = false; clearTimeout(saveT); saveT = setTimeout(() => { if (DV) DB.set("roll", Object.assign({t: Date.now()}, DV)); }, 400); };
+const dvKept = () => { if (!DV) return; clearTimeout(saveT); DV.kept = true; DB.set("roll", Object.assign({t: Date.now()}, DV)); };   // saved or shared: a new roll can clear it without asking
 const dvClear = () => { DV = null; DVIMG.forEach(d => URL.revokeObjectURL(d.url)); DVIMG = []; DB.del("roll"); };
 
 /* ---- develop the 4 photos with the chosen film look (full size, capped for memory) ---- */
@@ -1172,6 +1180,7 @@ async function prGive(download){
   tally(download ? "downloads" : "saves"); tally("prints"); tally("print-" + DV.layout + (prSingle() ? "-single" : ""));
   const kind = await giveFile(prBlob, prName(), download);
   if (!kind) return;
+  dvKept();
   toast(kind === "saved" ? C("savedToast") : C("sharedToast")); prDone(kind === "saved" ? C("savedBtn") : C("doneBtn"));
   if (DV.layout !== "strip") setTimeout(() => toast(C("printTip")), 3000);
 }
@@ -1214,6 +1223,7 @@ async function shPrepare(){
   catch (e) { $("shInfo").textContent = C("shareFailed"); }
   opts.forEach(b => b.disabled = false);
 }
+$("bsNewT").textContent = C("newRollTitle"); $("bsNewMsg").textContent = C("newRollMsg"); $("bsNewGo").textContent = C("newRollGo"); $("bsNewNo").textContent = C("newRollCancel");
 $("shT").textContent = C("shareTitle"); $("prSocial").textContent = C("shareLink");
 $("shPost").textContent = C("sharePost"); $("shPostSub").textContent = C("sharePostSub");
 $("shStory").textContent = C("shareStory"); $("shStorySub").textContent = C("shareStorySub");
@@ -1223,7 +1233,7 @@ $("shOpts").addEventListener("click", async e => {
   const f = b.dataset.f, blob = shCache.key === prKind && shCache[f]; if (!blob) return;    // made when the drawer opened, so the share sheet opens straight away
   tally("share-" + f);
   const kind = await giveFile(blob, prName().replace(/\.jpg$/, "-" + f + ".jpg"));
-  if (kind) toast(kind === "saved" ? C("savedToast") : C("sharedToast"));
+  if (kind) { dvKept(); toast(kind === "saved" ? C("savedToast") : C("sharedToast")); }
 });
 let prDoneT = 0;
 function prDone(label){                              // the tape button confirms for a moment

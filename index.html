@@ -16,8 +16,8 @@
 <link rel="preload" as="image" href="themes/analog/walnut.webp" media="(min-width:700px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Manrope:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=0.10.21">
-<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.21">   <!-- the theme -->
+<link rel="stylesheet" href="app.css?v=0.10.22">
+<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.22">   <!-- the theme -->
 </head>
 <body class="booting">
 <div class="app">
@@ -186,13 +186,18 @@
   </div>
   <p class="dv-info" id="shInfo" style="margin-top:10px"></p>
 </div></div>
+<div class="dv-sheet" id="bsNew" role="dialog" aria-label="Start a new roll"><div class="in"><div class="dv-grab"></div>
+  <div class="dv-row"><span class="t" id="bsNewT">start a new roll?</span></div>
+  <p class="dv-info" id="bsNewMsg">your last roll is still in 02 customize. it will be cleared, so save or share it first if you want to keep it.</p>
+  <div class="dv-btns"><button type="button" class="keep" data-dvclose id="bsNewNo">cancel</button><button type="button" class="go" id="bsNewGo">start new roll</button></div>
+</div></div>
 <div class="dv-sheet" id="prsAgain" role="dialog" aria-label="Make another"><div class="in"><div class="dv-grab"></div>
   <div class="dv-row"><span class="t">make another?</span></div>
   <p class="dv-info">this roll will be cleared. save or share it first if you want to keep it.</p>
   <div class="dv-btns"><button type="button" class="keep" data-dvclose>cancel</button><button type="button" class="go" id="prAgainGo">make another</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="themes/analog/theme.js?v=0.10.21"></script>   <!-- the theme -->
-<script src="app.js?v=0.10.21"></script>
+<script src="themes/analog/theme.js?v=0.10.22"></script>   <!-- the theme -->
+<script src="app.js?v=0.10.22"></script>
 </body>
 </html>
