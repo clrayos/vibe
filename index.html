@@ -701,6 +701,18 @@ body.welcome nav{display:none}
 .tip.nocur span::after{content:none}
 @keyframes tipBob{0%,100%{margin-top:-10px}50%{margin-top:-14px}}
 @media (prefers-reduced-motion:reduce){.tip.on,.tip span::after,.loadbtn.wait span::after{animation:none}}
+/* no film loaded yet: the films pulse one after another, the rest of the camera dims */
+body.nofilm .cam>img{filter:brightness(.5) drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+body.nofilm .plate{filter:brightness(.5) drop-shadow(0 8px 12px rgba(0,0,0,.55))}
+.cam>img,.plate{transition:filter .5s ease}
+body.nofilm .cam .rolls .roll img{animation:filmPulse 2s ease-in-out infinite}
+body.nofilm .cam .rolls .roll:nth-child(2) img{animation-delay:.25s}
+body.nofilm .cam .rolls .roll:nth-child(3) img{animation-delay:.5s}
+body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
+@keyframes filmPulse{0%,60%,100%{transform:translateY(0);filter:drop-shadow(0 3px 3px rgba(0,0,0,.7))}30%{transform:translateY(-7%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.7)) drop-shadow(0 0 6px rgba(255,166,64,.9)) drop-shadow(0 0 12px rgba(240,140,40,.5))}}
+.cam .rolls.wiggle .roll img{animation:filmWiggle .5s ease-in-out!important}
+@keyframes filmWiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){body.nofilm .cam .rolls .roll img,.cam .rolls.wiggle .roll img{animation:none!important}}
 </style>
 </head>
 <body data-bg="black" class="booting">
@@ -911,7 +923,7 @@ body.welcome nav{display:none}
 
 <script>
 {
-const VERSION = "0.8.11";
+const VERSION = "0.9.1";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -919,7 +931,7 @@ const FILMS = [
   {id:"golden", name:"golden", iso:200, type:"warm colour",  img:"themes/analog/roll-golden.webp?v=a98acf52"},
   {id:"cinema", name:"cinema", iso:800, type:"cool colour",  img:"themes/analog/roll-cinema.webp?v=e5d1b982"}
 ];
-let film = "mono";
+let film = "mono", filmLoaded = true;   // filmLoaded: a roll starts with no film in the camera; tapping a film loads it and turns the camera on
 try { film = localStorage.getItem("amvibe.film") || "mono"; } catch (e) {}
 if (!FILMS.some(f => f.id === film)) film = "mono";
 
@@ -1092,8 +1104,25 @@ function setFilm(id){
 rollsEl.addEventListener("click", e => {
   const b = e.target.closest(".roll");
   if (!b || busy) return;
+  if (!filmLoaded) {                                   // the first film of a roll: load it, then the camera wakes up
+    filmLoaded = true; document.body.classList.remove("nofilm"); setFilm(b.dataset.id); loadSound();
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (x) {}
+    $("idle").innerHTML = '<span class="b">tap to activate camera</span>'; camOn(); return;
+  }
   setFilm(b.dataset.id);
 });
+function nofilmView(){                               // no film yet: camera off, black viewfinder, films pulsing
+  filmLoaded = false; document.body.classList.add("nofilm"); camOff();
+  rollsEl.querySelectorAll(".roll").forEach(r => r.setAttribute("aria-pressed", "false")); $("bandFilm").textContent = "";
+  screen.classList.remove("done"); $("idle").innerHTML = '<span class="b">load your film</span>';
+}
+let nudgeT = 0;
+function nudgeFilm(){                                // shoot (or the viewfinder) tapped before a film is loaded
+  rollsEl.classList.remove("wiggle"); void rollsEl.offsetWidth; rollsEl.classList.add("wiggle");
+  if (navigator.vibrate) try { navigator.vibrate([10, 40, 10]); } catch (x) {}
+  $("idle").innerHTML = '<span class="b">load your film first</span>';
+  clearTimeout(nudgeT); nudgeT = setTimeout(() => { if (!filmLoaded) $("idle").innerHTML = '<span class="b">load your film</span>'; }, 1800);
+}
 
 /* ---------- live camera (same logic as am.go) ---------- */
 const screen = $("screen"), video = $("video");
@@ -1181,18 +1210,18 @@ document.querySelectorAll("#flipBtn button").forEach(b => b.addEventListener("cl
   applyFacing(); if (stream) { camOff(); await camOn(); }
 }));
 $("upBtn").addEventListener("click", e => e.stopPropagation());
-const openCam = () => { if (!busy && !live) camOn(); };
+const openCam = () => { if (!filmLoaded) { nudgeFilm(); return; } if (!busy && !live) camOn(); };
 screen.addEventListener("click", openCam);
 screen.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCam(); } });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden" && !busy) camOff();
   // back on screen: if the camera was already allowed, turn it straight back on
   else if (document.visibilityState === "visible" && !stream && navigator.permissions && navigator.permissions.query)
-    navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !stream && !document.body.matches(".picking,.welcome,.developing,.printing")) camOn(); }).catch(() => {});
+    navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !stream && !document.body.matches(".picking,.welcome,.developing,.printing,.nofilm")) camOn(); }).catch(() => {});
 });
 // camera already allowed before? open it straight away
 if (navigator.permissions && navigator.permissions.query) {
-  navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !document.body.matches(".picking,.welcome,.developing,.printing")) camOn(); }).catch(() => {});
+  navigator.permissions.query({name:"camera"}).then(p => { if (p.state === "granted" && !document.body.matches(".picking,.welcome,.developing,.printing,.nofilm")) camOn(); }).catch(() => {});
 }
 
 /* ---------- the roll: 4 photos, kept full size for the develop page ---------- */
@@ -1251,6 +1280,12 @@ function snapSound(){
   for (let k=0; k<9; k++) noise(a,t+.32+k*.028,.008,2400+k*40,4,.32-k*.015);   // advance lever ratchet
   noise(a,t+.58,.016,1700,2,.4);                               // lever snaps home
 }
+function loadSound(){                       // a canister drops in, the film winds onto the spool, the back clicks shut
+  const a = audio(); if (!a) return; const t = a.currentTime + .01;
+  noise(a, t, .02, 1800, 2, .5); thump(a, t + .01, 160, 70, .05, .25);
+  for (let k = 0; k < 6; k++) noise(a, t + .18 + k * .06, .01, 2600 - k * 80, 4, .3);
+  noise(a, t + .6, .015, 1500, 2, .5); thump(a, t + .6, 140, 60, .04, .2);
+}
 function beep(){
   const a = audio(); if (!a) return; const t = a.currentTime+.01, o = a.createOscillator(), g = a.createGain();
   o.type = "sine"; o.frequency.value = 880; g.gain.setValueAtTime(.08,t); g.gain.exponentialRampToValueAtTime(.001,t+.12);
@@ -1272,6 +1307,7 @@ function lock(on){
 async function roll(){
   if (busy) return;
   audio();                                           // unlock sound inside the tap
+  if (!filmLoaded) { press(); nudgeFilm(); return; }
   press();
   if (!(await camOn())) return;
   if (shots >= 4) { RESET_ROLL(); dvClear(); }
@@ -1315,6 +1351,7 @@ $("shutter").addEventListener("click", roll);
 /* ---------- upload 4 photos instead ---------- */
 $("upIn").addEventListener("change", async e => {
   audio();
+  if (!filmLoaded && e.target.files && e.target.files.length) { filmLoaded = true; document.body.classList.remove("nofilm"); setFilm(film); }   // uploads use the last film
   const files = [...e.target.files].slice(0, 4); e.target.value = "";
   if (!files.length) return;
   lock(true);
@@ -1772,9 +1809,7 @@ document.addEventListener("pointerdown", hideTip, true);   // any tap hides it
 addEventListener("resize", hideTip);
 function closePick(){ navTo("booth"); useCam(camFor(layout)); CLOSE_SHRINK = 0; MAXW = 900; COMPACT = 0; document.body.classList.add("pwait"); document.body.classList.remove("picking"); fitAll();
   pageIn([$("cam").querySelector("img"), ...$("rolls").querySelectorAll("img"), ...cssPics(".plate,.pl-dial,.pl-socket,.plate .cap,.pl-lever")]).then(() => {
-    if (tipFilm) return; tipFilm = true;                   // once per visit: point at the films
-    setTimeout(() => { if (!busy && !document.body.matches(".picking,.welcome,.developing,.printing")) showTip($("rolls"), "select your film", 6000, false); }, 700);
-  }); }
+  }); nofilmView(); }
 document.querySelectorAll(".pcard").forEach(b => b.addEventListener("click", () => {
   layout = b.dataset.layout; picked = true; try { localStorage.setItem("amvibe_layout", layout); } catch (e) {} showLayout(); beep();
 }));
@@ -1790,7 +1825,7 @@ $("loadCam").addEventListener("click", async e => {
   if (!picked) return;
   tally("layout-" + layout);
   await tapFx(e.currentTarget);
-  closePick(); camOn();             // camera turns on straight away (asks permission the first time)
+  closePick();                      // the camera stays off until a film is loaded
 });
 $("chgPrint").addEventListener("click", openPick);
 document.querySelector('nav [data-tab="booth"]').addEventListener("click", () => { if (!NAV_BOOTH()) openPick(); });
@@ -2081,8 +2116,8 @@ addEventListener("resize", () => { if (document.body.classList.contains("develop
 
 /* ---- came back to the page (or the phone reloaded it): pick up the roll where it was ---- */
 DB.get("roll").then(r => { if (!r || !r.shots || r.shots.length < 4 || Date.now() - (r.t || 0) > 48 * 3600e3) return;
-  DV = r; delete DV.t;                                  // the last roll waits quietly in 02 develop; the page always starts on choose your print
-  setTimeout(() => { if (document.body.matches(".picking,.welcome")) toast("your last roll is waiting in 02 customize"); }, 1400); });
+  DV = r; delete DV.t;                                  // the last roll waits quietly in 02 customize (no message); the page always starts on the welcome screen
+});
 
 /* ================= 03 print: the envelope =================
    Shows the exact file that saves. Strip of 4 can save the full 4x6 (2 strips) or a single strip. */
