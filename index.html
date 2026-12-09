@@ -174,6 +174,7 @@ header{box-shadow:0 0 0 100vmax #000;clip-path:inset(0 -100vmax)}
 @keyframes pop{0%{transform:scale(1.8)}100%{transform:scale(1)}}
 .toast{z-index:1000;bottom:auto;top:96px;transform:translate(-50%,-8px);background:rgba(20,17,14,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);color:#ffffff}
 .toast.show{transform:translate(-50%,0)}
+.toast{width:max-content}   /* one line when it fits (it was squeezed to half the screen); long notes still wrap at 88% */
 body[data-bg] .tray .roll[aria-pressed=true]{background:transparent;border-color:transparent}
 body.booting .app{opacity:0}
 @media (prefers-reduced-motion:reduce){.app{transition:none}.mirror.go,.frames i.on{animation:none}.flash.go,.rec .dot{animation:none}.roll,.toast{transition:none}}
@@ -532,19 +533,25 @@ body.developing .stage{height:auto!important;min-height:0!important;aspect-ratio
 .dv-decor.loupe{left:-12cqw;top:111cqw;width:28cqw;z-index:3}
 .dv-decor.negl{right:-7cqw;top:123cqw;width:66cqw;transform:rotate(-6deg);z-index:1}
 @media (max-width:340px){.dv-decor.negs{display:none}}
-.dv-scene.off .dv-lt>img{filter:brightness(.28) drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+/* the light table is darkened by a shade on top; the flicker animates only its opacity, which keeps running smoothly while the phone develops the photos */
+.dv-lt::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:#000;opacity:0;-webkit-mask:url(themes/analog/dev-table.webp?v=d5a5f7ad) center/100% 100% no-repeat;mask:url(themes/analog/dev-table.webp?v=d5a5f7ad) center/100% 100% no-repeat;will-change:opacity}
+.dv-scene.off .dv-lt::after{opacity:.72}
 .dv-scene.off .dv-paper{opacity:0}
-.dv-scene.run .dv-lt>img,.dv-scene.lit .dv-lt>img{animation:dvFlick 1s ease-out both}
+.dv-scene.run .dv-lt::after,.dv-scene.lit .dv-lt::after{animation:dvFlick 1s ease-out both}
 .dv-scene.run .dv-paper{animation:dvAppear .6s ease-out .5s both}
-@keyframes dvFlick{0%{filter:brightness(.25) drop-shadow(0 8px 12px rgba(0,0,0,.5))}12%{filter:brightness(.9) drop-shadow(0 8px 12px rgba(0,0,0,.5))}18%{filter:brightness(.35) drop-shadow(0 8px 12px rgba(0,0,0,.5))}30%{filter:brightness(1.05) drop-shadow(0 8px 12px rgba(0,0,0,.5))}36%{filter:brightness(.6) drop-shadow(0 8px 12px rgba(0,0,0,.5))}55%,100%{filter:brightness(1) drop-shadow(0 8px 12px rgba(0,0,0,.5))}}
+@keyframes dvFlick{0%{opacity:.75}12%{opacity:.1}18%{opacity:.65}30%{opacity:0}36%{opacity:.4}55%,100%{opacity:0}}
 @keyframes dvAppear{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.dv-scene.run .dv-lt>img,.dv-scene.run .dv-paper{animation:none}}
+@media (prefers-reduced-motion:reduce){.dv-scene.run .dv-lt::after,.dv-scene.lit .dv-lt::after,.dv-scene.run .dv-paper{animation:none}}
 /* the print */
 .dv-paper{position:relative;z-index:2;width:74%;aspect-ratio:2/3;background:#0b0a09;box-shadow:0 1.5px 2px rgba(40,25,5,.45),0 6px 14px rgba(60,35,5,.3);touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;transition:opacity .3s}
 .dv-paper>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .dv-cell{position:absolute;overflow:hidden;background:#000;z-index:2}
 .dv-cell img{position:absolute;max-width:none;pointer-events:none;-webkit-user-drag:none}
-.dv-cell.sel{outline:2px solid #e0b46a;outline-offset:-2px;touch-action:none}
+.dv-cell.sel{touch-action:none}
+/* the photo being moved & zoomed: a soft, slowly breathing amber glow (strip twins glow together) */
+.dv-cell.sel::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(240,166,74,.95),inset 0 0 18px rgba(240,166,74,.5),0 0 10px rgba(240,166,74,.45);animation:selGlow 2.2s ease-in-out infinite}
+@keyframes selGlow{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.dv-cell.sel::after{animation:none}}
 .dv-stk{position:absolute;left:0;top:0;width:24%;transform-origin:50% 50%;touch-action:none;cursor:grab;z-index:5}
 .dv-stk img{width:100%;display:block;pointer-events:none;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.45));-webkit-user-drag:none}
 .dv-stk.sel{outline:1px dashed #e0b46a;outline-offset:3px}
@@ -630,9 +637,9 @@ body.printing .stage{height:auto!important;min-height:0!important;aspect-ratio:a
 .pr-env img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pr-env.back{z-index:2}.pr-env.back img{filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
 .pr-env.front{z-index:4}.pr-env.front img{filter:drop-shadow(0 -2px 4px rgba(0,0,0,.18))}
-.pr-paper{position:absolute;z-index:3;left:30cqw;top:3cqw;width:40cqw;padding:2.2cqw;background:#f3efe6;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:rotate(-2deg)}
+.pr-paper{position:absolute;z-index:3;left:26.5cqw;top:0;width:47cqw;padding:2.4cqw;background:#f3efe6;box-shadow:0 2px 6px rgba(0,0,0,.35);transform:rotate(-2deg)}
 .pr-paper img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#0b0a09}
-.pr-paper.strip{left:38.5cqw;top:0;width:23cqw}
+.pr-paper.strip{left:36.5cqw;top:-2cqw;width:27cqw}
 .pr-paper.strip img{aspect-ratio:1/3}
 .pr-label{position:absolute;left:16%;right:16%;top:67%;text-align:center;color:#2b2723;font-family:"Courier Prime","Courier New",monospace;-webkit-font-smoothing:antialiased}
 .pr-label b{display:block;font-weight:700;font-size:5.4cqw;line-height:1.1}
@@ -745,7 +752,7 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
         <img class="coffee" src="themes/analog/wel-coffee.webp?v=1" alt=""><img class="slr" src="themes/analog/wel-camera.webp?v=1" alt="">
       </div>
       <div class="wel-fan" aria-hidden="true"><img src="themes/analog/print-strip.webp?v=596abc21" alt=""><img src="themes/analog/print-grid.webp?v=e75020f1" alt=""><img src="themes/analog/print-hero.webp?v=381f88ef" alt=""></div>
-      <h1 class="wel-t"><span class="spade" aria-hidden="true"></span>am.vibe_</h1>
+      <h1 class="wel-t">analog</h1>
       <p class="wel-steps">shoot · customize · develop</p>
       <button type="button" class="dv-cta" id="welGo"><span>start</span></button>
     </div>    </section>
@@ -776,7 +783,7 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
         <div class="pr-env back"><img alt="" data-src="themes/analog/env-back.webp?v=1"></div>
         <div class="pr-paper" id="prPaper"><img id="prImg" alt="your print"></div>
         <div class="pr-env front"><img alt="" data-src="themes/analog/env-front.webp?v=1">
-          <div class="pr-label"><b>am.vibe_</b><small>analog</small><span>a little piece of today</span></div>
+          <div class="pr-label"><b>analog</b><small>am.vibe_</small><span>a little piece of today</span></div>
           <div class="pr-stamp" aria-hidden="true"><b>PRINTED <svg viewBox="0 0 12 12"><path d="M1.8 6.4l3 3.1 5.6-7.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small id="prDate"></small></div>
         </div>
         <img class="pr-decor can" alt="" data-src="themes/analog/dev-canister.webp?v=949f70f6">
@@ -934,7 +941,7 @@ body.nofilm .cam .rolls .roll:nth-child(4) img{animation-delay:.75s}
 
 <script>
 {
-const VERSION = "0.9.2";
+const VERSION = "0.9.7";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const FILMS = [
   {id:"mono",   name:"mono",   iso:400, type:"b&w",          img:"themes/analog/roll-mono.webp?v=73d21052"},
@@ -2041,7 +2048,7 @@ function dvCloseAll(){ document.querySelectorAll(".dv-sheet").forEach(s => s.cla
 function dvHintOff(){ $("dvHint").classList.add("gone"); if (DV && !DV.touched) { DV.touched = true; dvSave(); } }
 function dvSheet(id, btn, m){ if (m !== "reshoot") dvHintOff(); if (dvMode === m) { dvCloseAll(); return; } dvCloseAll(); $(id).classList.add("open"); if (btn) btn.classList.add("on"); dvMode = m; }
 document.querySelectorAll("[data-dvclose]").forEach(b => b.addEventListener("click", dvCloseAll));
-function pick(i){ dvHintOff(); dvSel = i; $("dvZoom").value = DV.adj[i].z; $("dvAdjMsg").textContent = "photo " + (i + 1) + (DV.layout === "strip" ? " (both strips)" : "") + " · drag to move · pinch or slide to zoom"; dvApply(); }
+function pick(i){ dvHintOff(); paper.classList.remove("hint"); dvSel = i; $("dvZoom").value = DV.adj[i].z; $("dvAdjMsg").textContent = "photo " + (i + 1) + (DV.layout === "strip" ? " (both strips)" : "") + " · drag to move · pinch or slide to zoom"; dvApply(); }
 $("dvAdjust").addEventListener("click", e => { dvSheet("dvsAdjust", e.currentTarget, "adjust"); if (dvMode) pick(0); });
 $("dvZoom").addEventListener("input", e => { if (dvSel < 0) return; DV.adj[dvSel].z = +e.target.value; dvApply(); dvSave(); });
 $("dvReset").addEventListener("click", () => { if (dvSel < 0) return; DV.adj[dvSel] = {cx: .5, cy: .5, z: 1}; $("dvZoom").value = 1; dvApply(); dvSave(); });
@@ -2201,12 +2208,22 @@ async function prGive(download){
   const name = prName(), file = new File([prBlob], name, {type: "image/jpeg"});
   tally(download ? "downloads" : "saves"); tally("prints"); tally("print-" + DV.layout + (prSingle() ? "-single" : ""));
   const canShare = !DESK && !!(navigator.canShare && navigator.canShare({files: [file]}));
-  if (!download && canShare) { try { await navigator.share({files: [file]}); } catch (e) {} }   // phones: the share sheet (Instagram, Messages, Save Image, Print…)
-  else {
+  let done = "";
+  if (!download && canShare) {                       // phones: the share sheet (Instagram, Messages, Save Image, Print…)
+    try { await navigator.share({files: [file]}); done = "all done, enjoy your print"; }   // the sheet doesn't say which one they picked
+    catch (e) {}                                     // closed without choosing: no message
+  } else {
     const a = document.createElement("a"); a.href = URL.createObjectURL(prBlob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("saved to your downloads");
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000); done = "saved, it's in your downloads";
   }
-  if (DV.layout !== "strip") setTimeout(() => toast("tip: print 2 copies so everyone gets one"), 2800);
+  if (!done) return;
+  toast(done); prDone(done.startsWith("saved") ? "saved \u2713" : "done \u2713");
+  if (DV.layout !== "strip") setTimeout(() => toast("tip: print 2 copies so everyone gets one"), 3000);
+}
+let prDoneT = 0;
+function prDone(label){                              // the tape button confirms for a moment
+  const sp = $("prSave").firstChild; clearTimeout(prDoneT); sp.textContent = label;
+  prDoneT = setTimeout(() => { sp.textContent = "save your print"; }, 2600);
 }
 $("prDl").hidden = $("prDot").hidden = !ANDROID;   // Android's share menu may not offer a plain save
 $("prDl").addEventListener("click", () => prGive(true));
