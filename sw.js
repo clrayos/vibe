@@ -27,7 +27,17 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;            // fonts etc. go straight to the network
-  // no-cache: always ask GitHub if there's a newer copy (ignores the 10-minute browser cache)
+  // pictures: straight from the saved copy (so the app opens fast), refreshed quietly in the background
+  if (e.request.destination === 'image' || /\.(webp|png|jpe?g)$/i.test(url.pathname)) {
+    e.respondWith(caches.open(CACHE).then(c => c.match(e.request).then(hit => {
+      const net = fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+        .then(res => { if (res.ok && !res.redirected) c.put(e.request, res.clone()); return res; });
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      return net.catch(() => caches.match(e.request));
+    })));
+    return;
+  }
+  // everything else (the page, code, version): no-cache, always ask GitHub if there's a newer copy (ignores the 10-minute browser cache)
   e.respondWith(
     fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then(res => {
