@@ -81,6 +81,8 @@ body{background:#000 url(walnut-m.webp) center top/cover;overscroll-behavior-y:n
 .wel-stk img{position:absolute;z-index:4;pointer-events:none;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5))}
 .wel-stk .clip{left:50%;top:-6cqw;width:13cqw;transform:translateX(-50%) rotate(3deg)}
 .wel-stk .stamp{right:-1cqw;top:-3cqw;width:17cqw;transform:rotate(9deg)}
+/* no camera: the button uploads instead, so it says so */
+body.nocam .plate .release .cap{background-image:url(sh-upload.webp)!important}
 .wel-stk .can{left:-5cqw;top:38cqw;width:22cqw;transform:rotate(-12deg)}
 .wel-stk .can2{left:10cqw;top:47.5cqw;width:17.2cqw;z-index:3;transform:rotate(14deg)}
 .wel-stk .coffee{left:-24cqw;top:-20cqw;width:54cqw;z-index:4;transform:rotate(-20deg)}

@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.12";
+const VERSION = "0.10.13";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -126,7 +126,7 @@ async function camOn(){
     stream = null; live = false;
     const n = e && e.name;
     if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError") {
-      noCam = true; document.body.classList.add("nocam");
+      noCam = true; document.body.classList.add("nocam"); $("shutter").setAttribute("aria-label", "Upload 4 photos");
       $("idle").innerHTML = `<span class="a">no camera found</span><span class="b">tap to upload 4 photos</span>`;
     } else camBlocked();
     return false;
