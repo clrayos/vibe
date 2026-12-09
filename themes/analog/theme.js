@@ -189,14 +189,11 @@ return {
     printFailed: "couldn’t make your print, please try again",
     savePrint: "save your print", savedToast: "saved, it’s in your downloads", sharedToast: "all done, enjoy your print",
     savedBtn: "saved ✓", doneBtn: "done ✓", printTip: "tip: print 2 copies so everyone gets one",
-    shareLink: "share to socials", shareTitle: "share to socials",
-    sharePost: "post & message", sharePostSub: "4:5 \u00b7 the whole print, nothing cropped",
-    shareStory: "story & reel", shareStorySub: "9:16 \u00b7 the whole print, nothing cropped",
-    sharePreparing: "getting it ready\u2026", shareFailed: "couldn\u2019t make that one, please try again",
+    shareLink: "share to socials", sharePreparing: "getting it ready\u2026", shareReady: "ready, tap share to socials again", shareFailed: "couldn\u2019t make that one, please try again",
     newRollTitle: "start a new roll?", newRollMsg: "your last roll is still in 02 customize. it will be cleared, so save or share it first if you want to keep it.",
     newRollGo: "start new roll", newRollCancel: "cancel"
   },
-  // shared to socials: the print sits on this picture (portrait, so it fills every shape). Sizes and layout are the app's, the same for every theme. Leave it out for a plain dark background.
+  // shared to socials: the print sits on this picture (portrait, so it fills a tall phone). Size and layout are the app's, the same for every theme. Leave it out for a plain dark background.
   shareBackground: B + "walnut-m.webp",
   // shown before the first screen appears (so it all appears together), and fetched quietly afterwards
   bootPictures: n => [innerWidth >= 700 ? "walnut" : "walnut-m", "print-strip", "print-grid", "print-hero", "print-strip-color", "print-grid-color", "print-hero-color",

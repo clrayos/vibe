@@ -1,6 +1,6 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.26";
+const VERSION = "0.10.27";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
@@ -1127,9 +1127,10 @@ async function prMake(){
   return toJpg(s);
 }
 async function prRefresh(){
-  shCache = {}; prBlob = await prMake();
+  shBlob = null; shKey = ""; prBlob = await prMake();
   if (prURL) URL.revokeObjectURL(prURL); prURL = URL.createObjectURL(prBlob);
   const im = $("prImg"); await new Promise(r => { im.onload = im.onerror = r; im.src = prURL; });
+  shPrepare();
   $("prPaper").classList.toggle("strip", prSingle());
 }
 const prName = () => { const d = new Date(DV.date); return `am.vibe-${String(d.getFullYear()).slice(2)}${p2(d.getMonth() + 1)}${p2(d.getDate())}${prSingle() ? "-strip" : ""}.jpg`; };
@@ -1194,47 +1195,38 @@ async function giveFile(blob, name, download){
   setTimeout(() => URL.revokeObjectURL(a.href), 4000); return "saved";
 }
 
-/* ---- share to socials: the whole print on the table, in the shapes the apps use, so nothing gets cropped ----
-   post & message 4:5 (1080 x 1350: Instagram and Facebook posts, Messages, WhatsApp)
-   story & reel 1080 x 2340 (the shape of today's tall phones, so the wood reaches the screen edges instead of the app's plain
-   colour band; on a 9:16 screen the apps trim a little wood off the top and bottom). The print stays inside the middle 9:16,
-   clear of the apps' buttons at the top and bottom, and inside the middle 4:5 too, so it still shows whole if an app trims it to a post.
-   The same for every theme: a theme only gives the picture underneath (shareBackground). */
-const SOCIAL = {post: {w: 1080, h: 1350, box: [90, 80, 900, 1190]}, story: {w: 1080, h: 2340, box: [90, 500, 900, 1290]}};
-let shCache = {};
-async function socialMake(f){
-  const S = SOCIAL[f], c = await renderPrintCanvas();
-  let src = c, sw = PRINT_W, sh = PRINT_H;
-  if (prSingle()) sw = PRINT_W / 2;                                       // single strip: just the left strip
+/* ---- share to socials: one picture that fits every app, the whole print on the table, nothing cropped ----
+   1080 x 2340, the shape of today's tall phones, so in Stories, Reels and TikTok the wood reaches the screen edges.
+   The print sits inside the middle 4:5 with room around it: posts (Instagram, Facebook) trim a tall picture to the middle 4:5
+   or 3:4 by themselves, and the whole print is still there; it also stays clear of the buttons stories put at the top and bottom.
+   Messages and chats show the whole picture. The same for every theme: a theme only gives the picture underneath (shareBackground). */
+const SOCIAL = {w: 1080, h: 2340, box: [100, 555, 880, 1230]};
+let shBlob = null, shKey = "", shBusy = null;
+async function socialMake(){
+  const S = SOCIAL, c = await renderPrintCanvas(), sw = prSingle() ? PRINT_W / 2 : PRINT_W, sh = PRINT_H;   // single strip: just the left strip
   const o = document.createElement("canvas"); o.width = S.w; o.height = S.h; const x = o.getContext("2d");
   x.fillStyle = "#14110f"; x.fillRect(0, 0, S.w, S.h);
   if (T.shareBackground) try { const bg = await loadImg(T.shareBackground), k = Math.max(S.w / bg.naturalWidth, S.h / bg.naturalHeight);
     x.drawImage(bg, (S.w - bg.naturalWidth * k) / 2, (S.h - bg.naturalHeight * k) / 2, bg.naturalWidth * k, bg.naturalHeight * k); } catch (e) {}
   const v = x.createRadialGradient(S.w / 2, S.h / 2, S.h * .2, S.w / 2, S.h / 2, S.h * .75);   // soft light in the middle, darker edges
-  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)"); x.fillStyle = v; x.fillRect(0, 0, S.w, S.h);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.4)"); x.fillStyle = v; x.fillRect(0, 0, S.w, S.h);
   const [bx, by, bw, bh] = S.box, k = Math.min(bw / sw, bh / sh), w = sw * k, h = sh * k, px = bx + (bw - w) / 2, py = by + (bh - h) / 2;
   x.save(); x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 36; x.shadowOffsetY = 14; x.fillStyle = "#000"; x.fillRect(px, py, w, h); x.restore();
-  x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, sw, sh, px, py, w, h);
+  x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, sw, sh, px, py, w, h);
   return new Promise(res => o.toBlob(res, "image/jpeg", .9));
 }
-async function shPrepare(){
-  const key = prKind, opts = $("shOpts").querySelectorAll("button");
-  if (shCache.key === key && shCache.post && shCache.story) return;
-  opts.forEach(b => b.disabled = true); $("shInfo").textContent = C("sharePreparing");
-  try { const post = await socialMake("post"), story = await socialMake("story"); shCache = {key, post, story}; $("shInfo").textContent = ""; }
-  catch (e) { $("shInfo").textContent = C("shareFailed"); }
-  opts.forEach(b => b.disabled = false);
+function shPrepare(){                                // made as soon as the print is ready, so a tap opens the share sheet straight away
+  const key = prKind; if (shKey === key && (shBlob || shBusy)) return shBusy;
+  shKey = key; shBlob = null;
+  return shBusy = socialMake().then(b => { if (shKey === key) shBlob = b; }).catch(() => {}).finally(() => { shBusy = null; });
 }
 $("bsNewT").textContent = C("newRollTitle"); $("bsNewMsg").textContent = C("newRollMsg"); $("bsNewGo").textContent = C("newRollGo"); $("bsNewNo").textContent = C("newRollCancel");
-$("shT").textContent = C("shareTitle"); $("prSocial").textContent = C("shareLink");
-$("shPost").textContent = C("sharePost"); $("shPostSub").textContent = C("sharePostSub");
-$("shStory").textContent = C("shareStory"); $("shStorySub").textContent = C("shareStorySub");
-$("prSocial").addEventListener("click", () => { if (!prReady) return; dvCloseAll(); $("prsShare").classList.add("open"); dvMode = "share"; shPrepare(); });
-$("shOpts").addEventListener("click", async e => {
-  const b = e.target.closest("button"); if (!b || b.disabled) return;
-  const f = b.dataset.f, blob = shCache.key === prKind && shCache[f]; if (!blob) return;    // made when the drawer opened, so the share sheet opens straight away
-  tally("share-" + f);
-  const kind = await giveFile(blob, prName().replace(/\.jpg$/, "-" + f + ".jpg"));
+$("prSocial").textContent = C("shareLink");
+$("prSocial").addEventListener("click", async () => {
+  if (!prReady) return;
+  if (!shBlob || shKey !== prKind) { toast(C("sharePreparing")); await shPrepare(); if (!shBlob) toast(C("shareFailed")); else toast(C("shareReady")); return; }   // rare: still being made
+  tally("share-social");
+  const kind = await giveFile(shBlob, prName().replace(/\.jpg$/, "-share.jpg"));
   if (kind) { dvKept(); toast(kind === "saved" ? C("savedToast") : C("sharedToast")); }
 });
 let prDoneT = 0;
