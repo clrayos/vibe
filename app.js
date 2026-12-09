@@ -1,11 +1,19 @@
 /* am.vibe app: the booth itself, the same for every theme. The theme (themes/<name>/theme.js) is loaded first as window.THEME. */
 {
-const VERSION = "0.10.27";
+const VERSION = "0.10.30";
 if (/iPhone|Android.+Mobile|Mobile.+Firefox/i.test(navigator.userAgent)) document.documentElement.classList.add("ph");
 const T = window.THEME;                            // the theme: pictures, film looks, camera art, stickers, words (themes/<name>/theme.js)
 const FILMS = T.films;
 // the theme's words: C("key") or C("key", {n: 2}) fills {n}; a missing key shows the key, so it's easy to spot
 const C = (k, v) => String(T.copy[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => v && x in v ? v[x] : m);
+/* words in the page itself: an element marked data-copy="key" shows the theme's words for that key ("\n" = new line).
+   A theme that leaves a key out keeps the page's own words, so nothing ever shows blank. */
+const esc = t => t.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const applyCopy = () => document.querySelectorAll("[data-copy]").forEach(el => { const k = el.dataset.copy; if (k in T.copy) el.innerHTML = esc(C(k)).replace(/\n/g, "<br>"); });
+if (Array.isArray(T.copy.tickerItems)) {            // the scrolling band: the theme's items, then the feedback link, repeated so it loops
+  const sep = "&nbsp;&nbsp;\u2726&nbsp;&nbsp;", one = T.copy.tickerItems.map(esc).join(sep) + sep + `<u>${esc(C("tickerTap"))}</u>` + sep;
+  document.querySelectorAll("#fbBtn .track > span").forEach(sp => sp.innerHTML = one.repeat(3));
+}
 let film = "mono", filmLoaded = true;   // filmLoaded: a roll starts with no film in the camera; tapping a film loads it and turns the camera on
 try { film = localStorage.getItem("amvibe.film") || "mono"; } catch (e) {}
 if (!FILMS.some(f => f.id === film)) film = "mono";
@@ -13,6 +21,7 @@ if (!FILMS.some(f => f.id === film)) film = "mono";
 const $ = id => document.getElementById(id);
 // the theme's scenes go into the app's empty slots before anything else looks for them
 document.querySelectorAll("[data-slot]").forEach(el => { el.innerHTML = T.scenes[el.dataset.slot] || ""; });
+applyCopy();                                         // after the scenes, so words inside them can come from the theme too
 document.querySelectorAll("img[data-pic]").forEach(im => { im.src = T.prints[im.dataset.pic]; });
 $("rollNo").textContent = T.label; $("dvCap").placeholder = C("caption"); $("prSave").firstChild.textContent = C("savePrint"); $("dvFilmInfo").textContent = C("filmHint"); $("bandLeft").textContent = C("bandIdle");
 const vf = $("vf"), ctx = vf.getContext("2d", {willReadFrequently:true});
@@ -501,7 +510,11 @@ function fitAll(){
   while (used() > innerHeight && k < 60) {
     if (COMPACT < 1) { COMPACT = Math.min(1, COMPACT + 0.2); fitCamera(); k++; continue; }   // smaller canisters and shutter before a smaller viewfinder
     const w = app.clientWidth;
-    if (w < 700) break;            // phones: the camera always fills the width (Safari's bars may push the footer below the fold); only bigger screens zoom out to fit
+    if (w < 700) {                 // phones: the footer may sit below the fold, but the shutter and "upload 4 photos" must show
+      const b = $("base"), low = () => b.getBoundingClientRect().bottom + scrollY - innerHeight;   // small phones (SE size): step the camera back a little
+      while (low() > 0 && CLOSE_SHRINK < .3 && k < 60) { CLOSE_SHRINK += .03; fitCamera(); k++; }
+      break;
+    }
     const zNow = zWant(w);
     if (zNow > Z_FULL + 0.01) CLOSE_SHRINK += 0.05; else MAXW = Math.max(300, Math.min(MAXW, innerWidth) - 20);
     fitCamera(); k++;
@@ -683,7 +696,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|c
 }
 
 /* ---------- choose your print: the first screen of 01 booth ---------- */
-const LAYOUTS = {strip:"strip of 4", grid:"grid of 4", hero:"hero + 3"};
+const LAYOUTS = {strip: T.copy.layoutStrip || "strip of 4", grid: T.copy.layoutGrid || "grid of 4", hero: T.copy.layoutHero || "hero + 3"};
 let layout = "strip";
 
 /* ================= 02 develop: the light table =================

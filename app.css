@@ -401,3 +401,7 @@ html.compact .base{padding-bottom:12px!important}
 /* and a little more room between the shutter plate and "upload 4 photos" */
 .base{gap:16px}
 html.compact .base{gap:10px}
+/* the three step tabs stay on one line on narrow phones (and with a theme's longer words) */
+nav button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+@media (max-width:389px){nav button{font-size:12px;letter-spacing:-.02em}}
+@media (max-width:340px){nav button{font-size:11px}}

@@ -16,8 +16,8 @@
 <link rel="preload" as="image" href="themes/analog/walnut.webp" media="(min-width:700px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Manrope:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=0.10.27">
-<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.27">   <!-- the theme -->
+<link rel="stylesheet" href="app.css?v=0.10.30">
+<link rel="stylesheet" href="themes/analog/theme.css?v=0.10.30">   <!-- the theme -->
 </head>
 <body class="booting">
 <div class="app">
@@ -29,33 +29,33 @@
   </header>
   <div class="stage">
     <nav aria-label="Steps">
-      <button type="button" data-tab="booth">01 shoot</button>
-      <button type="button" data-tab="develop">02 customize</button>
-      <button type="button" data-tab="print">03 develop</button>
+      <button type="button" data-tab="booth" data-copy="tabShoot">01 shoot</button>
+      <button type="button" data-tab="develop" data-copy="tabCustomize">02 customize</button>
+      <button type="button" data-tab="print" data-copy="tabDevelop">03 develop</button>
     </nav>
     <section class="wel" id="wel" aria-label="Welcome"><div class="wel-in" data-slot="welcome"></div></section>
     <section class="pick" id="pick" aria-label="Choose your print"><div class="pick-in">
-      <h2>choose your print</h2>
+      <h2 data-copy="pickTitle">choose your print</h2>
       <div class="pick-list" role="radiogroup" aria-label="Print layout">
-        <button type="button" class="pcard" data-layout="strip" role="radio" aria-checked="true"><span class="pc-img"><img data-pic="strip" alt=""><img class="col" data-pic="stripColour" alt=""></span><span class="pc-t"><b>strip of 4</b><small>classic booth strips<br>2 strips per 4×6 · cut in half</small></span><i aria-hidden="true"></i></button>
-        <button type="button" class="pcard" data-layout="grid" role="radio" aria-checked="false"><span class="pc-img"><img data-pic="grid" alt=""><img class="col" data-pic="gridColour" alt=""></span><span class="pc-t"><b>grid of 4</b><small>four portraits<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
-        <button type="button" class="pcard" data-layout="hero" role="radio" aria-checked="false"><span class="pc-img"><img data-pic="hero" alt=""><img class="col" data-pic="heroColour" alt=""></span><span class="pc-t"><b>hero + 3</b><small>one big + three small<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
+        <button type="button" class="pcard" data-layout="strip" role="radio" aria-checked="true"><span class="pc-img"><img data-pic="strip" alt=""><img class="col" data-pic="stripColour" alt=""></span><span class="pc-t"><b data-copy="layoutStrip">strip of 4</b><small data-copy="layoutStripSub">classic booth strips<br>2 strips per 4×6 · cut in half</small></span><i aria-hidden="true"></i></button>
+        <button type="button" class="pcard" data-layout="grid" role="radio" aria-checked="false"><span class="pc-img"><img data-pic="grid" alt=""><img class="col" data-pic="gridColour" alt=""></span><span class="pc-t"><b data-copy="layoutGrid">grid of 4</b><small data-copy="layoutGridSub">four portraits<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
+        <button type="button" class="pcard" data-layout="hero" role="radio" aria-checked="false"><span class="pc-img"><img data-pic="hero" alt=""><img class="col" data-pic="heroColour" alt=""></span><span class="pc-t"><b data-copy="layoutHero">hero + 3</b><small data-copy="layoutHeroSub">one big + three small<br>full 4×6 · print 2 to share</small></span><i aria-hidden="true"></i></button>
       </div>
       <button type="button" class="dv-cta loadbtn wait" id="loadCam" disabled><span>pick your print</span></button></div>
     </section>
     <section class="dv" id="dv" aria-label="Customize">
       <div class="dv-scene" id="dvScene" data-slot="lightTable"></div>
-      <p class="dv-hint" id="dvHint">tap a photo to move it<br>or add stickers &amp; a caption</p>
-      <div class="dv-acts"><button type="button" id="dvAdjust">move &amp; zoom</button><button type="button" id="dvStick">stickers</button><button type="button" id="dvCapBtn">caption</button><button type="button" id="dvFilmBtn">film</button></div>
-      <button type="button" class="dv-cta" id="dvPrint"><span>ready to develop</span></button>
-      <button type="button" class="pr-again dv-re" id="dvReshoot">reshoot</button>
+      <p class="dv-hint" id="dvHint" data-copy="customizeHint">tap a photo to move it<br>or add stickers &amp; a caption</p>
+      <div class="dv-acts"><button type="button" id="dvAdjust" data-copy="btnAdjust">move &amp; zoom</button><button type="button" id="dvStick" data-copy="btnStickers">stickers</button><button type="button" id="dvCapBtn" data-copy="btnCaption">caption</button><button type="button" id="dvFilmBtn" data-copy="btnFilm">film</button></div>
+      <button type="button" class="dv-cta" id="dvPrint"><span data-copy="readyToDevelop">ready to develop</span></button>
+      <button type="button" class="pr-again dv-re" id="dvReshoot" data-copy="reshootLink">reshoot</button>
     </section>
     <section class="pr" id="pr" aria-label="Develop">
       <div class="pr-scene off" id="prScene" data-slot="envelope"></div>
-      <p class="pr-msg">your memories are ready</p>
-      <div class="dv-acts pr-kind" id="prKind" role="radiogroup" aria-label="What to save" hidden><button type="button" data-k="full" role="radio" aria-checked="true">full 4×6</button><button type="button" data-k="strip" role="radio" aria-checked="false">single strip</button></div>
+      <p class="pr-msg" data-copy="printReady">your memories are ready</p>
+      <div class="dv-acts pr-kind" id="prKind" role="radiogroup" aria-label="What to save" hidden><button type="button" data-k="full" role="radio" aria-checked="true" data-copy="printFull">full 4×6</button><button type="button" data-k="strip" role="radio" aria-checked="false" data-copy="printSingle">single strip</button></div>
       <button type="button" class="dv-cta" id="prSave"><span>save your print</span></button>
-      <div class="pr-links"><button type="button" class="pr-again" id="prDl" hidden>download</button><span class="pr-dot" id="prDot" hidden>·</span><button type="button" class="pr-again" id="prSocial">share to socials</button><span class="pr-dot">·</span><button type="button" class="pr-again" id="prAgain">make another</button></div>
+      <div class="pr-links"><button type="button" class="pr-again" id="prDl" hidden data-copy="downloadLink">download</button><span class="pr-dot" id="prDot" hidden>·</span><button type="button" class="pr-again" id="prSocial">share to socials</button><span class="pr-dot">·</span><button type="button" class="pr-again" id="prAgain" data-copy="makeAnotherLink">make another</button></div>
     </section>
   <div class="cam" id="cam">
     <img alt="am.vibe silver 35mm camera" decoding="async">
@@ -67,7 +67,7 @@
         <video id="video" playsinline muted autoplay disablepictureinpicture hidden></video>
         <div class="idle" id="idle"><span class="b">tap to activate camera</span></div>
         <div class="vf-ctl">
-          <button class="snd" id="sndBtn" type="button"></button><div class="camsw" id="flipBtn" role="group" aria-label="Camera"><button type="button" data-f="user">selfie</button><button type="button" data-f="environment">back</button></div>
+          <button class="snd" id="sndBtn" type="button"></button><div class="camsw" id="flipBtn" role="group" aria-label="Camera"><button type="button" data-f="user" data-copy="camSelfie">selfie</button><button type="button" data-f="environment" data-copy="camBack">back</button></div>
         </div>
         <div class="hud" id="hud">
           <span class="split"></span><span class="prism"></span>
@@ -83,7 +83,7 @@
   </div>
   <div class="base" id="base">
     <div class="under-row">
-    <label class="uplink" id="upBtn"><span>upload 4 photos</span><input type="file" accept="image/*" multiple id="upIn" aria-label="Upload 4 photos"></label>
+    <label class="uplink" id="upBtn"><span data-copy="uploadLink">upload 4 photos</span><input type="file" accept="image/*" multiple id="upIn" aria-label="Upload 4 photos"></label>
     </div>
     <div class="plate" id="plate">
       <span class="pl-dial" aria-hidden="true"></span>
@@ -98,7 +98,7 @@
 <div id="gb" hidden role="dialog" aria-modal="true" aria-labelledby="gbT">
   <form class="tk" id="gbForm" novalidate>
     <button class="x" type="button" id="gbX" aria-label="Close">&times;</button>
-    <h3 id="gbT">guestbook</h3>
+    <h3 id="gbT" data-copy="guestbookTitle">guestbook</h3>
     <div class="no" id="gbNo">RECEIPT No. ····</div>
     <hr class="cut">
     <div id="gbBody">
@@ -117,9 +117,9 @@
   </form>
 </div>
 <div id="nc" hidden role="dialog" aria-modal="true" aria-labelledby="ncT">
-  <div class="card"><h3 id="ncT">No camera found</h3>
+  <div class="card"><h3 id="ncT" data-copy="noCamTitle">No camera found</h3>
     <p>am.vibe is a photobooth, so it works best with a camera.<br>Open <b>amphotobooth.com/vibe</b> on your phone,<br>or upload 4 photos in the booth instead.</p>
-    <button class="ok" id="ncUp" type="button">Got it</button></div>
+    <button class="ok" id="ncUp" type="button" data-copy="noCamOk">Got it</button></div>
 </div>
 <div id="up" hidden role="dialog" aria-modal="true" aria-labelledby="upT">
   <div class="card"><div><b id="upT">New version of am.vibe</b><br>Refresh to get the latest.</div><button id="upBtnR" type="button">Refresh</button></div>
@@ -146,37 +146,37 @@
 </div>
 <div class="cb" id="cb" hidden role="dialog" aria-modal="true" aria-labelledby="cbT"><div class="cb-in">
   <button type="button" class="cb-x" id="cbX" aria-label="Close">&times;</button>
-  <h3 id="cbT">camera is off</h3>
-  <p>am.vibe needs your camera to take photos. Turn it on, then tap try again.</p>
+  <h3 id="cbT" data-copy="camOffTitle">camera is off</h3>
+  <p data-copy="camOffMsg">am.vibe needs your camera to take photos. Turn it on, then tap try again.</p>
   <ol id="cbSteps"></ol>
-  <div class="cb-btns"><button type="button" id="cbTry">try again</button><button type="button" id="cbUp">upload 4 photos</button></div>
-  <p class="cb-priv">your photos always stay on your device</p>
+  <div class="cb-btns"><button type="button" id="cbTry" data-copy="camOffTry">try again</button><button type="button" id="cbUp" data-copy="camOffUpload">upload 4 photos</button></div>
+  <p class="cb-priv" data-copy="photosPrivate">your photos always stay on your device</p>
 </div></div>
 <!-- ===== 02 develop drawers ===== -->
 <div class="dv-sheet" id="dvsAdjust" role="dialog" aria-label="Adjust"><div class="in"><div class="dv-grab"></div>
-  <div class="dv-row"><span class="t">move &amp; zoom</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
-  <p class="dv-info" id="dvAdjMsg" style="margin-bottom:10px">tap a photo, then drag to move it</p>
-  <div class="dv-row"><span>zoom</span><input type="range" id="dvZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><button type="button" class="dv-lnk" id="dvReset">reset</button></div>
+  <div class="dv-row"><span class="t" data-copy="adjustTitle">move &amp; zoom</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+  <p class="dv-info" id="dvAdjMsg" style="margin-bottom:10px" data-copy="adjustHint">tap a photo, then drag to move it</p>
+  <div class="dv-row"><span data-copy="zoomLabel">zoom</span><input type="range" id="dvZoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom"><button type="button" class="dv-lnk" id="dvReset" data-copy="resetLink">reset</button></div>
 </div></div>
 <div class="dv-sheet" id="dvsStick" role="dialog" aria-label="Stickers"><div class="in"><div class="dv-grab"></div>
-  <div class="dv-row"><span class="t">stickers</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+  <div class="dv-row"><span class="t" data-copy="stickersTitle">stickers</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
   <div class="dv-stabs" id="dvTabs"></div>
   <div class="dv-sgrid" id="dvGrid"></div>
   <p class="dv-info" id="dvStkInfo" style="margin-top:10px"></p>
 </div></div>
 <div class="dv-sheet" id="dvsCap" role="dialog" aria-label="Caption"><div class="in"><div class="dv-grab"></div>
-  <div class="dv-row"><span class="t">caption</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+  <div class="dv-row"><span class="t" data-copy="captionTitle">caption</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
   <input class="dv-cap" id="dvCap" maxlength="34" autocomplete="off" autocapitalize="off" aria-label="Caption">
 </div></div>
 <div class="dv-sheet" id="dvsFilm" role="dialog" aria-label="Film"><div class="in"><div class="dv-grab"></div>
-  <div class="dv-row"><span class="t">film</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
+  <div class="dv-row"><span class="t" data-copy="filmTitle">film</span><button type="button" class="dv-done" data-dvclose aria-label="Done"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg></button></div>
   <div class="dv-films" id="dvFilms"></div>
   <p class="dv-info" id="dvFilmInfo" style="margin-top:10px">tap a film to redevelop your 4 photos</p>
 </div></div>
 <div class="dv-sheet" id="dvsReshoot" role="dialog" aria-label="Reshoot"><div class="in"><div class="dv-grab"></div>
-  <div class="dv-row"><span class="t">reshoot?</span></div>
-  <p class="dv-info">your 4 photos and edits will be cleared.</p>
-  <div class="dv-btns"><button type="button" class="keep" data-dvclose>keep photos</button><button type="button" class="go" id="dvReshootGo">reshoot</button></div>
+  <div class="dv-row"><span class="t" data-copy="reshootTitle">reshoot?</span></div>
+  <p class="dv-info" data-copy="reshootMsg">your 4 photos and edits will be cleared.</p>
+  <div class="dv-btns"><button type="button" class="keep" data-dvclose data-copy="reshootKeep">keep photos</button><button type="button" class="go" id="dvReshootGo" data-copy="reshootGo">reshoot</button></div>
 </div></div>
 <div class="dv-sheet" id="bsNew" role="dialog" aria-label="Start a new roll"><div class="in"><div class="dv-grab"></div>
   <div class="dv-row"><span class="t" id="bsNewT">start a new roll?</span></div>
@@ -184,12 +184,12 @@
   <div class="dv-btns"><button type="button" class="keep" data-dvclose id="bsNewNo">cancel</button><button type="button" class="go" id="bsNewGo">start new roll</button></div>
 </div></div>
 <div class="dv-sheet" id="prsAgain" role="dialog" aria-label="Make another"><div class="in"><div class="dv-grab"></div>
-  <div class="dv-row"><span class="t">make another?</span></div>
-  <p class="dv-info">this roll will be cleared. save or share it first if you want to keep it.</p>
-  <div class="dv-btns"><button type="button" class="keep" data-dvclose>cancel</button><button type="button" class="go" id="prAgainGo">make another</button></div>
+  <div class="dv-row"><span class="t" data-copy="againTitle">make another?</span></div>
+  <p class="dv-info" data-copy="againMsg">this roll will be cleared. save or share it first if you want to keep it.</p>
+  <div class="dv-btns"><button type="button" class="keep" data-dvclose data-copy="againCancel">cancel</button><button type="button" class="go" id="prAgainGo" data-copy="againGo">make another</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
-<script src="themes/analog/theme.js?v=0.10.27"></script>   <!-- the theme -->
-<script src="app.js?v=0.10.27"></script>
+<script src="themes/analog/theme.js?v=0.10.30"></script>   <!-- the theme -->
+<script src="app.js?v=0.10.30"></script>
 </body>
 </html>

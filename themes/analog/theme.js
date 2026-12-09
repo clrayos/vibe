@@ -169,6 +169,36 @@ return {
   // how the saved 4x6 is drawn around the photos
   print: {paper: "#0b0a09", film: "#171310", holes: "rgba(236,228,210,.88)", brand: "#fff", caption: "#e8e2d6", date: "#ff9a3c", dateGlow: "rgba(255,140,40,.75)"},
   copy: {
+    // every word the booth shows lives here, so a theme can say things its own way. "\n" starts a new line.
+    // the scrolling BETA band at the top
+    tickerItems: ["BETA", "AM.VIBE ANALOG", "TELL ME WHAT YOU THINK"], tickerTap: "TAP TO LEAVE FEEDBACK",
+    // the three steps
+    tabShoot: "01 shoot", tabCustomize: "02 customize", tabDevelop: "03 develop",
+    // choose your print
+    pickTitle: "choose your print",
+    layoutStrip: "strip of 4", layoutStripSub: "classic booth strips\n2 strips per 4\u00d76 \u00b7 cut in half",
+    layoutGrid: "grid of 4", layoutGridSub: "four portraits\nfull 4\u00d76 \u00b7 print 2 to share",
+    layoutHero: "hero + 3", layoutHeroSub: "one big + three small\nfull 4\u00d76 \u00b7 print 2 to share",
+    // 01 shoot
+    camSelfie: "selfie", camBack: "back", uploadLink: "upload 4 photos",
+    camOffTitle: "camera is off", camOffMsg: "am.vibe needs your camera to take photos. Turn it on, then tap try again.",
+    camOffTry: "try again", camOffUpload: "upload 4 photos", photosPrivate: "your photos always stay on your device",
+    noCamTitle: "No camera found", noCamOk: "Got it",
+    // 02 customize
+    customizeHint: "tap a photo to move it\nor add stickers & a caption",
+    btnAdjust: "move & zoom", btnStickers: "stickers", btnCaption: "caption", btnFilm: "film",
+    readyToDevelop: "ready to develop", reshootLink: "reshoot",
+    adjustTitle: "move & zoom", adjustHint: "tap a photo, then drag to move it", zoomLabel: "zoom", resetLink: "reset",
+    stickersTitle: "stickers", captionTitle: "caption", filmTitle: "film",
+    reshootTitle: "reshoot?", reshootMsg: "your 4 photos and edits will be cleared.", reshootKeep: "keep photos", reshootGo: "reshoot",
+    // 03 develop
+    envelopeLine: "a little piece of today",
+    printReady: "your memories are ready", printFull: "full 4\u00d76", printSingle: "single strip",
+    downloadLink: "download", makeAnotherLink: "make another",
+    againTitle: "make another?", againMsg: "this roll will be cleared. save or share it first if you want to keep it.",
+    againCancel: "cancel", againGo: "make another",
+    guestbookTitle: "guestbook",
+    // the rest
     caption: "imperfectly preserved",
     loadFilm: "load your film", loadFilmFirst: "load your film first", bandIdle: "film:",
     tapToActivate: "tap to activate camera", rollFull: "your roll is full.", makeItYours: "let\u2019s make it yours",
@@ -222,7 +252,7 @@ return {
       <div class="pr-env back"><img alt="" data-src="${B}env-back.webp"></div>
       <div class="pr-paper" id="prPaper"><img id="prImg" alt="your print"></div>
       <div class="pr-env front"><img alt="" data-src="${B}env-front.webp">
-        <div class="pr-label"><b>analog</b><small>am.vibe_</small><span>a little piece of today</span></div>
+        <div class="pr-label"><b>analog</b><small>am.vibe_</small><span data-copy="envelopeLine">a little piece of today</span></div>
         <div class="pr-stamp" aria-hidden="true"><b>DEVELOPED <svg viewBox="0 0 12 12"><path d="M1.8 6.4l3 3.1 5.6-7.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></b><small id="prDate"></small></div>
       </div>
       <img class="pr-decor can" alt="" data-src="${B}dev-canister.webp">
